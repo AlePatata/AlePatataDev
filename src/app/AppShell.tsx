@@ -1,7 +1,8 @@
-import { Heart, LayoutDashboard, Receipt, Settings, Upload, type LucideIcon } from 'lucide-react';
+import { Heart, LayoutDashboard, Receipt, Settings, Table2, Upload, type LucideIcon } from 'lucide-react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ComingSoon } from './ComingSoon';
+import { DataPage } from './pages/DataPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ImportPage } from './pages/ImportPage';
@@ -20,6 +21,7 @@ interface Section {
 const sections: Section[] = [
   { path: '', label: 'Dashboard', icon: LayoutDashboard, roles: ['owner'], page: DashboardPage },
   { path: 'gastos', label: 'Gastos', icon: Receipt, roles: ['owner'], page: ExpensesPage },
+  { path: 'datos', label: 'Datos', icon: Table2, roles: ['owner'], page: DataPage },
   { path: 'importar', label: 'Importar', icon: Upload, roles: ['owner'], page: ImportPage },
   { path: 'wishlist', label: 'Wishlist', icon: Heart, roles: ['owner', 'partner'], page: WishlistPage },
   { path: 'ajustes', label: 'Ajustes', icon: Settings, roles: ['owner'], page: SettingsPage },
