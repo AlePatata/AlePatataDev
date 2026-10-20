@@ -110,7 +110,7 @@ wishlist_items (
 | `GET /api/projection` | dueña | Ahorro promedio, proyección, fecha estimada por item |
 | `GET/POST/PATCH/DELETE /api/wishlist[/:id]` | ambos | Wishlist |
 | `GET/PUT /api/settings` | dueña | Presupuesto, ingreso |
-| `GET /api/export.csv` | dueña | Exportar todo |
+| ~~`GET /api/export.csv`~~ | dueña | Exportar todo. Se hizo en el navegador desde la página Datos ([11-datos-csv.md](11-datos-csv.md)) |
 
 **Nota:** al pololo, `/api/wishlist` le devuelve los items **sin** la fecha estimada, porque esa
 fecha revela mi ritmo de ahorro. Ver decisión abierta.

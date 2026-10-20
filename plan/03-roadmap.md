@@ -76,7 +76,7 @@ Detalle en [10-fase-3.md](10-fase-3.md).
 
 ## Fase 5 — Pulido
 
-- [ ] Exportar a CSV.
+- [x] Exportar a CSV, con la página Datos (todos los movimientos en una tabla). Detalle en [11-datos-csv.md](11-datos-csv.md).
 - [ ] Estados vacíos y errores claros (PDF no reconocido, sin datos del mes, etc.).
 - [ ] PWA (instalable en el celular), opcional.
 - [ ] Respaldo periódico de D1 (`wrangler d1 export`), opcional.
