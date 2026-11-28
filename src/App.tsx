@@ -8,6 +8,8 @@ import { Portfolio } from './pages/Portfolio'
 const AppShell = lazy(() => import('./app/AppShell'))
 // Las wishlists navideñas de la familia, también aparte (plan/16-navidad.md)
 const Navidad = lazy(() => import('./pages/Navidad'))
+// La cuenta regresiva del cumple (plan/17-cumple.md)
+const Cumple = lazy(() => import('./pages/Cumple'))
 
 export function App() {
   return (
@@ -21,6 +23,14 @@ export function App() {
           element={
             <Suspense fallback={null}>
               <Navidad />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/cumple"
+          element={
+            <Suspense fallback={null}>
+              <Cumple />
             </Suspense>
           }
         />

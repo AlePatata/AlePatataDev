@@ -57,7 +57,7 @@ cumple_answers   (id, question_id, voter, word, word_key, created_at)
 
 1. [x] Plan.
 2. [x] Migración `0010_cumple.sql`, lógica pura (con tests) y API.
-3. [ ] Página `/cumple` (cuenta regresiva + nube) y link en el portafolio.
+3. [x] Página `/cumple` (cuenta regresiva + nube) y link en el portafolio.
 4. [ ] Ajustes → Cumple.
 5. [ ] Poner la fecha real y aplicar la migración en producción.
 
