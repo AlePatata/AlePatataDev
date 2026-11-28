@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { feel } from '../cats/catBus';
 import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
+import { cumpleApi, startPolling } from './cumple/api';
+import { PizarraActivity } from './cumple/PizarraActivity';
 import { BIRTHDAY, CUMPLE_LIMITS, countdown, type CumpleState } from '../shared/cumple';
 
 // Cuenta regresiva del cum y actividades para los invitados (plan/17-cumple.md)
@@ -10,34 +12,6 @@ import { BIRTHDAY, CUMPLE_LIMITS, countdown, type CumpleState } from '../shared/
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
 const POLL_MS = 4000;
 const target = new Date(BIRTHDAY).getTime();
-
-/** Id al azar de este navegador, para no aceptar más de 3 palabras por persona. */
-const voter = (() => {
-  const KEY = 'cumple-voter';
-  try {
-    const saved = localStorage.getItem(KEY);
-    if (saved) return saved;
-    const id = crypto.randomUUID();
-    localStorage.setItem(KEY, id);
-    return id;
-  } catch {
-    // Sin localStorage dura lo que dure la pestaña
-    return crypto.randomUUID();
-  }
-})();
-
-async function cumpleApi(path: string, body?: unknown): Promise<CumpleState> {
-  const res = await fetch(`/api/public/cumple${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: { 'X-Cumple-Voter': voter, ...(body !== undefined && { 'content-type': 'application/json' }) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  }).catch(() => {
-    throw new Error('No hay conexión. Intenta de nuevo.');
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error ?? `Error ${res.status}`);
-  return data;
-}
 
 /** Título y `noindex` mientras la página está abierta. */
 function usePageMeta() {
@@ -66,6 +40,7 @@ export default function Cumple() {
             Actividades
           </h2>
           <WordCloudActivity />
+          <PizarraActivity />
         </section>
       </div>
     </Layout>
@@ -141,24 +116,21 @@ function WordCloudActivity() {
   // Se actualiza sola mientras la pestaña está a la vista
   useEffect(() => {
     let cancelled = false;
-    const load = () => {
-      if (document.visibilityState !== 'visible') return;
-      cumpleApi('').then(
-        (s) => {
-          if (cancelled) return;
-          setState(s);
-          setLoadError(undefined);
-        },
-        (e) => !cancelled && setLoadError(e.message),
-      );
-    };
-    load();
-    const timer = setInterval(load, POLL_MS);
-    document.addEventListener('visibilitychange', load);
+    const stop = startPolling(
+      () =>
+        cumpleApi<CumpleState>('').then(
+          (s) => {
+            if (cancelled) return;
+            setState(s);
+            setLoadError(undefined);
+          },
+          (e) => !cancelled && setLoadError(e.message),
+        ),
+      POLL_MS,
+    );
     return () => {
       cancelled = true;
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', load);
+      stop();
     };
   }, []);
 
@@ -178,7 +150,7 @@ function WordCloudActivity() {
     setSending(true);
     setError(undefined);
     try {
-      setState(await cumpleApi('/answers', { questionId: question.id, word }));
+      setState(await cumpleApi<CumpleState>('/answers', { questionId: question.id, word }));
       setWord('');
       if (left === 1) feel('orgulloso', { message: '¡Gracias por tus palabras!', cooldownMs: 0 });
     } catch (e) {
