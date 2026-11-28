@@ -105,6 +105,12 @@ worker to fill name/image/price: only public `http(s)` URLs (`isSafePublicUrl`, 
 redirect), 5 s timeout, ~1 MB cap, and the HTML is parsed by the pure, tested `parseProductMeta`. Store
 images are shown with `referrerPolicy="no-referrer"` and a fallback icon.
 
+**Datos and CSV** (see `plan/11-datos-csv.md`): the Datos page loads every transaction (`GET /api/transactions`
+without `month`) into a read-only spreadsheet-like table with filters and column sorting. "Descargar CSV" exports
+exactly the visible rows, built in the browser by the pure, tested `toCsv` (`src/app/csv.ts`): `;` separator,
+UTF-8 BOM and CRLF so Spanish Excel opens it, and text cells starting with `= + - @` get a `'` prefix (no
+formula injection).
+
 **Navidad** (see `plan/16-navidad.md`): `/navidad` is a public page (linked as "crismas" in the
 portfolio navbar) with the family's Christmas wishlists. It is not behind Access: it lives under
 `/api/public/navidad` and is protected by the `FAMILY_PASSWORD` secret. Login (rate-limited per IP by the
@@ -139,7 +145,7 @@ bytes (PNG/JPEG/GIF/WebP only, never SVG) and served **publicly** from `/api/pub
 with an immutable cache, because the cats also show on the portfolio; editing is owner-only.
 
 **Frontend app**: `AppShell` calls `/api/me` and builds the nav from the role (owner: Dashboard, Gastos,
-Importar, Wishlist, Ajustes; partner: Wishlist only). Pages live in `src/app/pages/` and are attached via
+Datos, Importar, Wishlist, Ajustes; partner: Wishlist only). Pages live in `src/app/pages/` and are attached via
 the `page` field of `sections` in `AppShell.tsx`. The portfolio's "Entrar" link is a plain
 `<a href="/app">` so the browser does a full load and Access can ask for login — don't turn it into a
 router `<Link>`.
