@@ -1,8 +1,7 @@
 import { Cake, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { feel } from '../cats/catBus';
-import { CatAmountControl } from '../cats/CatAmountControl';
-import { ThemeToggle } from '../components/ThemeToggle';
+import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
 import { BIRTHDAY, CUMPLE_LIMITS, countdown, type CumpleState } from '../shared/cumple';
 
@@ -59,20 +58,8 @@ function usePageMeta() {
 export default function Cumple() {
   usePageMeta();
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-40 bg-bar/80 backdrop-blur-md border-b border-line">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-          <a href="/" className="text-lg font-bold text-accent truncate">
-            🎂 Mi cumple
-          </a>
-          <div className="flex items-center gap-1 shrink-0">
-            <CatAmountControl />
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 space-y-8">
+    <Layout>
+      <div className="w-full max-w-3xl mx-auto px-4 py-8 space-y-8">
         <Countdown />
         <section aria-labelledby="actividades" className="space-y-4">
           <h2 id="actividades" className="text-xl font-bold text-ink">
@@ -80,8 +67,8 @@ export default function Cumple() {
           </h2>
           <WordCloudActivity />
         </section>
-      </main>
-    </div>
+      </div>
+    </Layout>
   );
 }
 

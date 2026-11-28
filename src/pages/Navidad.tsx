@@ -1,9 +1,8 @@
 import { ExternalLink, Gift, Link2, LogOut, Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { feel } from '../cats/catBus';
-import { CatAmountControl } from '../cats/CatAmountControl';
 import { formatCLP } from '../app/format';
-import { ThemeToggle } from '../components/ThemeToggle';
+import { Layout } from '../components/Layout';
 import type { ChristmasItem, ChristmasItemInput, ChristmasList, ChristmasListInput, ChristmasLogin, ChristmasResponse } from '../shared/navidad';
 import type { ProductMeta } from '../shared/wishlist';
 
@@ -110,32 +109,23 @@ export default function Navidad() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-40 bg-bar/80 backdrop-blur-md border-b border-line">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-          <span className="text-lg font-bold text-accent truncate">🎄 Navidad en familia</span>
-          <div className="flex items-center gap-1 shrink-0">
-            <CatAmountControl />
-            <ThemeToggle />
-            {token && (
-              <button
-                type="button"
-                onClick={logout}
-                aria-label="Salir"
-                title="Salir"
-                className="p-2 rounded-full text-ink hover:text-accent hover:bg-soft transition-colors"
-              >
-                <LogOut size={20} />
-              </button>
-            )}
+    <Layout>
+      <div className="w-full max-w-3xl mx-auto px-4 py-6">
+        {token && (
+          <div className="flex justify-end -mt-2 mb-2">
+            <button
+              type="button"
+              onClick={logout}
+              className="h-10 px-3 flex items-center gap-1.5 rounded-full text-sm text-ink-muted hover:text-accent hover:bg-soft transition-colors"
+            >
+              <LogOut size={18} />
+              Salir
+            </button>
           </div>
-        </div>
-      </header>
-
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-6">
+        )}
         {api ? <Board api={api} onUnauthorized={logout} /> : <LoginForm error={loginError} onSubmit={login} />}
-      </main>
-    </div>
+      </div>
+    </Layout>
   );
 }
 
