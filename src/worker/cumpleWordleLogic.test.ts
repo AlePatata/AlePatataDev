@@ -40,16 +40,27 @@ describe('normalizeWordle', () => {
 });
 
 describe('validateGuess', () => {
-  it('acepta una palabra del largo correcto', () => {
-    expect(validateGuess({ guess: 'gatós' }, 5)).toEqual({ guess: 'GATOS' });
+  const dict = new Set(['GATOS', 'PERRO']);
+  const isWord = (w: string) => dict.has(w);
+
+  it('acepta una palabra del diccionario del largo correcto', () => {
+    expect(validateGuess({ guess: 'gatós' }, 'TORTA', isWord)).toEqual({ guess: 'GATOS' });
+  });
+
+  it('rechaza palabras que no existen', () => {
+    expect(validateGuess({ guess: 'torxa' }, 'TORTA', isWord)).toEqual({ error: 'TORXA no está en el diccionario' });
+  });
+
+  it('la palabra del día siempre vale, aunque no esté en el diccionario', () => {
+    expect(validateGuess({ guess: 'cachai' }, 'CACHAI', isWord)).toEqual({ guess: 'CACHAI' });
   });
 
   it('rechaza largos distintos, espacios y símbolos', () => {
-    expect(validateGuess({ guess: 'gato' }, 5)).toHaveProperty('error');
-    expect(validateGuess({ guess: 'ga to' }, 5)).toHaveProperty('error');
-    expect(validateGuess({ guess: 'gat0s' }, 5)).toHaveProperty('error');
-    expect(validateGuess({}, 5)).toHaveProperty('error');
-    expect(validateGuess(null, 5)).toHaveProperty('error');
+    expect(validateGuess({ guess: 'gato' }, 'TORTA', isWord)).toHaveProperty('error');
+    expect(validateGuess({ guess: 'ga to' }, 'TORTA', isWord)).toHaveProperty('error');
+    expect(validateGuess({ guess: 'gat0s' }, 'TORTA', isWord)).toHaveProperty('error');
+    expect(validateGuess({}, 'TORTA', isWord)).toHaveProperty('error');
+    expect(validateGuess(null, 'TORTA', isWord)).toHaveProperty('error');
   });
 });
 

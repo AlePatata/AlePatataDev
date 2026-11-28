@@ -48,6 +48,8 @@ export interface WordleState {
 export interface CumpleWordle {
   date: string;
   word: string;
+  /** Está en el diccionario; si no, igual vale como respuesta (p. ej. una palabra chilena). */
+  inDictionary: boolean;
   solvers: { id: number; name: string | null; tries: number; solvedAt: number }[];
 }
 

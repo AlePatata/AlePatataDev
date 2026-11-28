@@ -267,7 +267,8 @@ function WordleSettings() {
         <h2 className="text-lg font-semibold text-ink">Wordle del día</h2>
         <p className="text-sm text-ink-muted">
           Una palabra por día ({WORDLE.minLength} a {WORDLE.maxLength} letras, se guarda sin tildes). Cambia a medianoche,
-          hora de Chile. Los invitados no la pueden ver hasta que pierden.
+          hora de Chile. Los invitados no la pueden ver hasta que pierden. Sus intentos tienen que ser palabras del
+          diccionario; la del día siempre vale, aunque no esté en él.
         </p>
       </div>
 
@@ -309,7 +310,17 @@ function WordleSettings() {
                   {longDate(w.date)}
                   {w.date === today && <span className="ml-1.5 rounded-full bg-accent px-1.5 text-xs text-on-accent">hoy</span>}
                 </span>
-                <span className="flex-1 font-mono font-bold tracking-widest text-ink">{w.word}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="font-mono font-bold tracking-widest text-ink">{w.word}</span>
+                  {!w.inDictionary && (
+                    <span
+                      className="block text-xs text-warn"
+                      title="Vale igual como palabra del día"
+                    >
+                      No está en el diccionario
+                    </span>
+                  )}
+                </span>
                 <span
                   className="flex items-center gap-1 text-sm text-ink-muted tabular-nums"
                   title={`${w.solvers.length} ${w.solvers.length === 1 ? 'lo resolvió' : 'lo resolvieron'}`}

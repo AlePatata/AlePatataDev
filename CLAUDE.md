@@ -134,7 +134,9 @@ The third is a daily Wordle (see `plan/19-wordle.md`, `src/worker/cumpleWordle.t
 `wordle.ts`): the owner sets one word per Chile date in Ajustes → Cum, and the word never reaches the browser
 until the guest runs out of tries. Guesses are checked and counted (max 6) on the server per browser id, so
 the leaderboard (first solvers of the day, by server time, with an optional name) can't be brute-forced;
-scoring is the pure, tested `cumpleWordleLogic.ts`. There is no dictionary: any letters of the right length.
+scoring is the pure, tested `cumpleWordleLogic.ts`. Guesses must be real words: `src/worker/data/palabras.txt`
+(~88k normalized 4–7 letter words, MIT, regenerate with `scripts/palabras.mjs`) is bundled only into the Worker;
+the day's word is always accepted even if it isn't in the list.
 
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,

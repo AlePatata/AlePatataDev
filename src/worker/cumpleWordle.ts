@@ -3,6 +3,7 @@ import { WORDLE, type CumpleWordle, type WordleState } from '../shared/cumpleWor
 import type { AppEnv } from './auth';
 import { voterId } from './cumpleLogic';
 import { todayInChile } from './db';
+import { inDictionary } from './palabras';
 import { score, solved, validateGuess, validateName, validateWordle } from './cumpleWordleLogic';
 
 /** Wordle diario del cumple (plan/19-wordle.md): público para los invitados, las palabras las pongo yo. */
@@ -84,7 +85,7 @@ publicCumpleWordle.post('/guesses', async (c) => {
   const date = todayInChile();
   const row = await db.prepare('SELECT word FROM cumple_wordles WHERE date = ?').bind(date).first<{ word: string }>();
   if (!row) return c.json({ error: 'Hoy no hay Wordle' }, 404);
-  const parsed = validateGuess(await c.req.json().catch(() => null), [...row.word].length);
+  const parsed = validateGuess(await c.req.json().catch(() => null), row.word, inDictionary);
   if ('error' in parsed) return c.json({ error: parsed.error }, 400);
 
   // Solo entra si le quedan intentos y no lo ha resuelto: no se puede adivinar a la fuerza
@@ -143,6 +144,7 @@ cumpleWordleAdmin.get('/', async (c) => {
   return c.json<CumpleWordle[]>(
     words.results.map((w) => ({
       ...w,
+      inDictionary: inDictionary(w.word),
       solvers: solvers.results.filter((s) => s.date === w.date).map(({ id, name, tries, solvedAt }) => ({ id, name, tries, solvedAt })),
     })),
   );
@@ -155,7 +157,7 @@ cumpleWordleAdmin.post('/', async (c) => {
     .bind(parsed.date, parsed.word)
     .run();
   if (!meta.changes) return c.json({ error: 'Ese día ya tiene palabra' }, 409);
-  return c.json({ ok: true }, 201);
+  return c.json({ ok: true, inDictionary: inDictionary(parsed.word) }, 201);
 });
 
 /** Borra la palabra de un día con sus intentos y su ranking. */

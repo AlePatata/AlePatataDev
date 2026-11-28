@@ -27,13 +27,22 @@ export function score(answer: string, guess: string): Mark[] {
 
 export const solved = (marks: Mark[]) => marks.length > 0 && marks.every((m) => m === 'hit');
 
-/** Valida un intento para una palabra de `length` letras. */
-export function validateGuess(body: unknown, length: number): { guess: string } | { error: string } {
+/**
+ * Valida un intento contra la palabra del día. Como en Wordle, tiene que ser una palabra que existe
+ * (`isWord`, el diccionario); la del día siempre vale aunque no esté en la lista.
+ */
+export function validateGuess(
+  body: unknown,
+  answer: string,
+  isWord: (word: string) => boolean,
+): { guess: string } | { error: string } {
   const raw = (body as { guess?: unknown } | null)?.guess;
   if (typeof raw !== 'string') return { error: 'Escribe una palabra' };
   const guess = normalizeWordle(raw);
   if (!isWordleWord(guess)) return { error: 'Solo letras, sin espacios' };
+  const length = [...answer].length;
   if ([...guess].length !== length) return { error: `La palabra tiene ${length} letras` };
+  if (guess !== answer && !isWord(guess)) return { error: `${guess} no está en el diccionario` };
   return { guess };
 }
 
