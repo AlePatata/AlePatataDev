@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUp, Check, ExternalLink, Gift, Link2, Pencil, Plus, RotateCcw, ShoppingBag, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronRight, ExternalLink, Gift, Link2, Pencil, Plus, RotateCcw, ShoppingBag, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AUTHOR_NAMES, type ItemInput, type ProductMeta, type WishlistItem, type WishlistResponse } from '../../shared/wishlist';
 import { feel } from '../../cats/catBus';
 import { api } from '../api';
@@ -203,6 +204,15 @@ export function WishlistPage() {
           </ul>
         </details>
       )}
+
+      <Link to="/navidad" className={`${card} mt-6 flex items-center gap-3 px-4 py-3 text-ink hover:bg-card-hover`}>
+        <span className="text-2xl" aria-hidden>🎄</span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-medium">Wishlists navideñas de la familia</span>
+          <span className="block text-sm text-ink-muted">Solo para mirar, con la contraseña de la familia</span>
+        </span>
+        <ChevronRight size={18} className="text-ink-faint shrink-0" />
+      </Link>
     </section>
   );
 }

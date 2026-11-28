@@ -6,6 +6,8 @@ import { Portfolio } from './pages/Portfolio'
 
 // La app se carga aparte: el portafolio no descarga su código
 const AppShell = lazy(() => import('./app/AppShell'))
+// Las wishlists navideñas de la familia, también aparte (plan/16-navidad.md)
+const Navidad = lazy(() => import('./pages/Navidad'))
 
 export function App() {
   return (
@@ -14,6 +16,14 @@ export function App() {
       <Routes>
         <Route path="/" element={<Portfolio />} />
         <Route path="/hobbies" element={<Hobbies />} />
+        <Route
+          path="/navidad"
+          element={
+            <Suspense fallback={null}>
+              <Navidad />
+            </Suspense>
+          }
+        />
         <Route
           path="/app/*"
           element={

@@ -48,6 +48,6 @@ Botón para salir (borra el token).
 ## Pasos
 
 1. [x] Plan.
-2. [ ] Migración `0009_christmas.sql`, lógica pura del token (con tests) y API pública.
-3. [ ] Página `/navidad` y link desde la Wishlist.
+2. [x] Migración `0009_christmas.sql`, lógica pura del token (con tests) y API pública.
+3. [x] Página `/navidad` y link desde la Wishlist.
 4. [ ] Cargar las listas reales (`private/navidad.sql`) y `FAMILY_PASSWORD` en producción.
