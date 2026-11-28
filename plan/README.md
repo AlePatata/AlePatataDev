@@ -48,6 +48,7 @@ comparto con mi pololo.
 | [15-categorias-claude.md](15-categorias-claude.md) | Categorizar con Claude los gastos que las reglas no reconocen |
 | [16-navidad.md](16-navidad.md) | Página pública con contraseña para las wishlists navideñas de la familia |
 | [17-cumple.md](17-cumple.md) | Cuenta regresiva pública del cumple y nube de palabras en vivo para los invitados |
+| [18-pizarra.md](18-pizarra.md) | Pizarra de pixeles para el cumple: un cuadrito por minuto, paleta fija y relojito |
 
 ## Estado
 
