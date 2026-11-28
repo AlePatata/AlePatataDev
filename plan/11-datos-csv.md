@@ -44,8 +44,13 @@ Hecho 2026-10-20.
 - Botón "Descargar CSV" → `movimientos-aaaa-mm-dd.csv`.
 - En el celular la tabla se desplaza horizontalmente dentro de su tarjeta.
 
-Hecho 2026-10-20. Build, lint y tests limpios. **Falta revisarla en el navegador** (claro/oscuro, 360px)
-y abrir un CSV descargado en Excel / Google Sheets.
+Hecho 2026-10-20. Build, lint y tests limpios.
+
+Revisada en el navegador el 2026-11-28 (después de mergear `main`): 360px en claro y oscuro sin scroll
+horizontal de la página, orden por columna, búsqueda sin tildes ("cafe" encuentra "Café") y descarga.
+El CSV descargado trae BOM, `;` y CRLF; una descripción `=HYPERLINK("x"); Café "rico"` sale con `'`
+delante, entre comillas y con las comillas dobladas. **Falta abrirlo en Excel / Google Sheets** para
+confirmar a ojo.
 
 ## Paso 4 — Documentación
 
