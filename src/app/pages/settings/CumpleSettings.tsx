@@ -1,6 +1,7 @@
-import { Eye, EyeOff, Lock, LockOpen, Pencil, Plus, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react';
+import { Eye, EyeOff, Lock, LockOpen, Pencil, Plus, RefreshCw, RotateCcw, Trash2, Trophy, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { CUMPLE_LIMITS, type CumpleQuestion, type CumpleQuestionInput } from '../../../shared/cumple';
+import { WORDLE, type CumpleWordle } from '../../../shared/cumpleWordle';
 import { BOARD } from '../../../shared/pizarra';
 import { api } from '../../api';
 import { card, errorText, input, primary } from './ui';
@@ -8,12 +9,13 @@ import { card, errorText, input, primary } from './ui';
 const small =
   'min-h-10 px-3 flex items-center gap-1.5 rounded-full border border-line text-sm text-ink-soft hover:text-accent hover:border-accent';
 
-/** Ajustes → Cum: la nube de palabras y la pizarra. */
+/** Ajustes → Cum: la nube de palabras, la pizarra y el Wordle. */
 export function CumpleSettings() {
   return (
     <div className="space-y-4">
       <WordCloudSettings />
       <PizarraSettings />
+      <WordleSettings />
     </div>
   );
 }
@@ -202,6 +204,160 @@ function PizarraSettings() {
         {state === 'done' && <span className="text-sm text-positive">Listo, quedó en blanco.</span>}
       </div>
       {error && <p className="text-sm text-danger">{error}</p>}
+    </div>
+  );
+}
+
+const chileToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+
+/** Un día después de `date` ('YYYY-MM-DD'). */
+const nextDay = (date: string) => new Date(Date.parse(`${date}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+
+const longDate = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString('es-CL', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+
+const hour = (ms: number) =>
+  new Date(ms).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit' });
+
+/** Las palabras del Wordle de cada día y quiénes lo resolvieron (plan/19-wordle.md). */
+function WordleSettings() {
+  const [words, setWords] = useState<CumpleWordle[]>();
+  const [date, setDate] = useState('');
+  const [word, setWord] = useState('');
+  const [error, setError] = useState<string>();
+
+  const reload = useCallback(() => {
+    api<CumpleWordle[]>('/api/cumple/wordles').then(setWords, (e) => setError(errorText(e)));
+  }, []);
+  useEffect(reload, [reload]);
+
+  // Propone el primer día desde hoy que no tiene palabra
+  const taken = new Set(words?.map((w) => w.date));
+  let suggested = chileToday();
+  while (taken.has(suggested)) suggested = nextDay(suggested);
+  const day = date || suggested;
+
+  async function run(action: () => Promise<unknown>) {
+    setError(undefined);
+    try {
+      await action();
+      return true;
+    } catch (e) {
+      setError(errorText(e));
+      return false;
+    } finally {
+      reload();
+    }
+  }
+
+  async function create(e: React.FormEvent) {
+    e.preventDefault();
+    if (!word.trim()) return;
+    if (await run(() => api('/api/cumple/wordles', { method: 'POST', body: { date: day, word } }))) {
+      setWord('');
+      setDate('');
+    }
+  }
+
+  const today = chileToday();
+
+  return (
+    <div className={card}>
+      <div>
+        <h2 className="text-lg font-semibold text-ink">Wordle del día</h2>
+        <p className="text-sm text-ink-muted">
+          Una palabra por día ({WORDLE.minLength} a {WORDLE.maxLength} letras, se guarda sin tildes). Cambia a medianoche,
+          hora de Chile. Los invitados no la pueden ver hasta que pierden.
+        </p>
+      </div>
+
+      <form onSubmit={create} className="flex flex-wrap gap-2">
+        <input
+          type="date"
+          value={day}
+          min={today}
+          onChange={(e) => setDate(e.target.value)}
+          aria-label="Día"
+          className={`${input} h-10 text-base`}
+        />
+        <input
+          value={word}
+          onChange={(e) => setWord(e.target.value)}
+          maxLength={WORDLE.maxLength}
+          placeholder="TORTA"
+          aria-label="Palabra"
+          autoCapitalize="characters"
+          className={`${input} flex-1 min-w-32 h-10 text-base uppercase tracking-wider`}
+        />
+        <button type="submit" disabled={!word.trim()} className={primary}>
+          <Plus size={16} /> Agregar
+        </button>
+      </form>
+
+      {error && <p className="text-sm text-danger">{error}</p>}
+
+      {!words ? (
+        <p className="text-sm text-ink-muted">Cargando…</p>
+      ) : !words.length ? (
+        <p className="text-sm text-ink-muted">Todavía no hay palabras.</p>
+      ) : (
+        <ul className="divide-y divide-line-soft">
+          {words.map((w) => (
+            <li key={w.date} className={`py-3 space-y-2 ${w.date < today ? 'opacity-70' : ''}`}>
+              <div className="flex items-center gap-3">
+                <span className="w-28 text-sm text-ink-soft first-letter:uppercase">
+                  {longDate(w.date)}
+                  {w.date === today && <span className="ml-1.5 rounded-full bg-accent px-1.5 text-xs text-on-accent">hoy</span>}
+                </span>
+                <span className="flex-1 font-mono font-bold tracking-widest text-ink">{w.word}</span>
+                <span
+                  className="flex items-center gap-1 text-sm text-ink-muted tabular-nums"
+                  title={`${w.solvers.length} ${w.solvers.length === 1 ? 'lo resolvió' : 'lo resolvieron'}`}
+                >
+                  <Trophy size={14} aria-hidden="true" />
+                  {w.solvers.length}
+                  <span className="sr-only">{w.solvers.length === 1 ? ' lo resolvió' : ' lo resolvieron'}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Borrar la palabra del ${longDate(w.date)}`}
+                  title="Borrar"
+                  onClick={() =>
+                    confirm(`¿Borrar ${w.word}? También se borran los intentos y el ranking de ese día.`) &&
+                    run(() => api(`/api/cumple/wordles/${w.date}`, { method: 'DELETE' }))
+                  }
+                  className="size-10 shrink-0 flex items-center justify-center rounded-full text-ink-faint hover:text-danger hover:bg-soft"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+              {w.solvers.length > 0 && (
+                <ol className="flex flex-wrap gap-1.5 pl-1">
+                  {w.solvers.map((s, i) => (
+                    <li key={s.id} className="flex items-center gap-1 rounded-full bg-soft pl-3 pr-1 text-sm text-ink-soft">
+                      {i + 1}. {s.name ?? <span className="italic text-ink-faint">Anónimo</span>}
+                      <span className="text-ink-muted">
+                        · {s.tries}/{WORDLE.maxTries} · {hour(s.solvedAt)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Sacar del ranking a ${s.name ?? 'Anónimo'}`}
+                        onClick={() =>
+                          confirm('¿Sacar a esta persona del ranking? No podrá volver a jugar ese día.') &&
+                          run(() => api(`/api/cumple/wordles/${w.date}/solvers/${s.id}`, { method: 'DELETE' }))
+                        }
+                        className="size-8 flex items-center justify-center rounded-full text-ink-faint hover:text-danger"
+                      >
+                        <X size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

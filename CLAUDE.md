@@ -130,6 +130,11 @@ square every 20 s (`cumple_painters`, claimed with a conditional upsert; `CUMPLE
 Colors are a fixed `PALETTE` in `src/shared/pizarra.ts` stored by index, so only append to it. The board
 travels as one character per cell (`encodeBoard`, pure and tested in `pizarraLogic.ts`); the owner can
 clear it from Ajustes → Cum.
+The third is a daily Wordle (see `plan/19-wordle.md`, `src/worker/cumpleWordle.ts`; not the `/hobbies` Wordle in
+`wordle.ts`): the owner sets one word per Chile date in Ajustes → Cum, and the word never reaches the browser
+until the guest runs out of tries. Guesses are checked and counted (max 6) on the server per browser id, so
+the leaderboard (first solvers of the day, by server time, with an optional name) can't be brute-forced;
+scoring is the pure, tested `cumpleWordleLogic.ts`. There is no dictionary: any letters of the right length.
 
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,
