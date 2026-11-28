@@ -4,7 +4,7 @@
  * Cuándo llega a cero la cuenta regresiva, en hora de Chile (el offset va explícito).
  * PLACEHOLDER: cambiar por la fecha real antes de compartir el link.
  */
-export const BIRTHDAY = '2027-03-15T00:00:00-03:00';
+export const BIRTHDAY = '2026-12-20T00:00:00-03:00';
 
 export const CUMPLE_LIMITS = {
   maxPrompt: 120,

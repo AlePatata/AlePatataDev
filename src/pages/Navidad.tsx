@@ -71,7 +71,7 @@ function useNoIndex() {
     meta.content = 'noindex, nofollow';
     document.head.appendChild(meta);
     const title = document.title;
-    document.title = 'Navidad en familia';
+    document.title = 'is crismassss';
     return () => {
       meta.remove();
       document.title = title;

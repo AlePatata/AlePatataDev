@@ -5,7 +5,7 @@ import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
 import { BIRTHDAY, CUMPLE_LIMITS, countdown, type CumpleState } from '../shared/cumple';
 
-// Cuenta regresiva del cumple y actividades para los invitados (plan/17-cumple.md)
+// Cuenta regresiva del cum y actividades para los invitados (plan/17-cumple.md)
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
 const POLL_MS = 4000;
@@ -47,7 +47,7 @@ function usePageMeta() {
     meta.content = 'noindex, nofollow';
     document.head.appendChild(meta);
     const title = document.title;
-    document.title = 'Mi cumple 🎂';
+    document.title = 'Mi cum 🎂';
     return () => {
       meta.remove();
       document.title = title;
@@ -111,7 +111,7 @@ function Countdown() {
       ) : (
         <>
           <div>
-            <h1 className="text-2xl font-bold text-ink">Falta para mi cumple</h1>
+            <h1 className="text-2xl font-bold text-ink">Quedan solo...</h1>
             <p className="text-ink-soft mt-1 first-letter:uppercase">{date}</p>
           </div>
           {/* El lector de pantalla no anuncia cada segundo: lee el texto completo solo al enfocarlo */}
