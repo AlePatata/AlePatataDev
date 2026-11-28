@@ -47,12 +47,6 @@
   --color-cat-line: var(--theme-cat-line);
   --color-cat-shine: var(--theme-cat-shine);
   --color-cat-tear: var(--theme-cat-tear);
-  --color-rainbow-1: var(--theme-rainbow-1);
-  --color-rainbow-2: var(--theme-rainbow-2);
-  --color-rainbow-3: var(--theme-rainbow-3);
-  --color-rainbow-4: var(--theme-rainbow-4);
-  --color-rainbow-5: var(--theme-rainbow-5);
-  --color-rainbow-6: var(--theme-rainbow-6);
 }
 
 /* Animaciones de los gatitos (src/cats/). Se usan con motion-safe: para respetar "reducir movimiento". */
@@ -81,7 +75,23 @@
     50% { transform: translateY(-4px); }
   }
 
-  /* Nube de palabras de /cumple: cada palabra se mece un poco y el gato arcoíris cruza la tarjeta */
+  /* Nube de palabras de /cumple: va sobre un cielo azul (igual en los dos temas) con los colores del
+     arcoíris del gato. El morado es más claro que el original (#6633ff) para que se lea sobre el azul;
+     todos pasan 3:1 (texto grande) contra --color-space. */
+  --color-space: #0a3568;
+  --color-star: #ffffff;
+  --color-rainbow-1: #ff0000;
+  --color-rainbow-2: #ff9900;
+  --color-rainbow-3: #ffff00;
+  --color-rainbow-4: #33ff00;
+  --color-rainbow-5: #0099ff;
+  --color-rainbow-6: #8f66ff;
+  --color-rainbow-7: #ff99ff;
+  --animate-twinkle: twinkle 2.6s steps(2, jump-none) infinite;
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
   --animate-word-bob: word-bob 3.2s ease-in-out infinite;
   --animate-rainbow-fly: rainbow-fly 9s linear infinite;
   @keyframes word-bob {
@@ -140,13 +150,6 @@
   --theme-cat-line: var(--color-rose-950);
   --theme-cat-shine: var(--color-white);
   --theme-cat-tear: var(--color-sky-300);
-  /* Arcoíris de la nube de /cumple: tonos 600–700 para que el texto se lea sobre la card blanca */
-  --theme-rainbow-1: var(--color-red-600);
-  --theme-rainbow-2: var(--color-orange-700);
-  --theme-rainbow-3: var(--color-amber-700);
-  --theme-rainbow-4: var(--color-green-700);
-  --theme-rainbow-5: var(--color-blue-600);
-  --theme-rainbow-6: var(--color-violet-600);
 }
 
 /* Oscuro: Catppuccin Mocha, con mauve como color principal */
@@ -196,13 +199,6 @@
   --theme-cat-line: #11111b; /* Crust */
   --theme-cat-shine: #f5e0dc; /* Rosewater */
   --theme-cat-tear: #89dceb; /* Sky */
-  /* Arcoíris de Catppuccin: Red, Peach, Yellow, Green, Blue, Mauve */
-  --theme-rainbow-1: #f38ba8;
-  --theme-rainbow-2: #fab387;
-  --theme-rainbow-3: #f9e2af;
-  --theme-rainbow-4: #a6e3a1;
-  --theme-rainbow-5: #89b4fa;
-  --theme-rainbow-6: var(--ctp-mauve);
 }
 
 /* En @layer base para que las utilidades de Tailwind (px-4, mx-auto, ...) puedan sobrescribirlos.

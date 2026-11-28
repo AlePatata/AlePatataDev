@@ -59,10 +59,11 @@ cumple_answers   (id, question_id, voter, word, word_key, created_at)
 2. [x] Migración `0010_cumple.sql`, lógica pura (con tests) y API.
 3. [x] Página `/cumple` (cuenta regresiva + nube) y link en el portafolio.
 4. [x] Ajustes → Cumple.
-5. [x] Nube más desordenada y con colores de arcoíris (roles `rainbow-1…6` en `index.css`, para los dos
-   temas): cada palabra tiene giro, salto y espacio fijos sacados de un hash de su texto, así no se mueve
-   al actualizar. Arriba cruza un gato con estela de arcoíris: la imagen va en `public/cumple/nyan.png` y,
-   si no está, no se muestra.
+5. [x] Nube más desordenada y con los colores del gato arcoíris: va sobre un cielo azul con estrellitas de
+   pixel art (igual en los dos temas, colores fijos `space`, `star`, `rainbow-1…7` en `index.css`; el morado
+   se aclaró para que se lea). Cada palabra tiene giro, salto y espacio fijos sacados de un hash de su
+   texto, así no se mueve al actualizar. El gato (`public/cumple/nyan.png`, fondo transparente) cruza el
+   cielo; si falta la imagen, no se muestra.
 6. [ ] Poner la fecha real y aplicar la migración en producción.
 
 Después: más actividades (encuesta con opciones, preguntas y respuestas…).

@@ -12,12 +12,10 @@ const COLORS = [
   'text-rainbow-4',
   'text-rainbow-5',
   'text-rainbow-6',
+  'text-rainbow-7',
 ];
 
-/** Las franjas de la estela, en el mismo orden (escritas enteras para que Tailwind las encuentre). */
-const STRIPES = ['bg-rainbow-1', 'bg-rainbow-2', 'bg-rainbow-3', 'bg-rainbow-4', 'bg-rainbow-5', 'bg-rainbow-6'];
-
-/** Imagen del gato arcoíris que cruza la nube; si no existe, no se muestra nada. */
+/** El gato con su arcoíris (fondo transparente, recortado) que cruza el cielo. */
 const FLYER_SRC = '/cumple/nyan.png';
 
 /** Hash FNV-1a: el mismo texto siempre da el mismo número. */
@@ -43,9 +41,12 @@ function centerOut(words: CloudWord[]): CloudWord[] {
 
 export function WordCloud({ words, empty }: { words: CloudWord[]; empty: string }) {
   return (
-    <div>
-      <RainbowFlyer />
-      {words.length ? <Cloud words={words} /> : <p className="py-10 text-center text-ink-muted">{empty}</p>}
+    <div className="relative overflow-hidden rounded-xl bg-space">
+      <Stars />
+      <div className="relative">
+        <RainbowFlyer />
+        {words.length ? <Cloud words={words} /> : <p className="py-10 px-4 text-center text-star/80">{empty}</p>}
+      </div>
     </div>
   );
 }
@@ -53,7 +54,7 @@ export function WordCloud({ words, empty }: { words: CloudWord[]; empty: string 
 function Cloud({ words }: { words: CloudWord[] }) {
   const max = Math.max(...words.map((w) => w.count));
   return (
-    <ul aria-label="Nube de palabras" className="flex flex-wrap items-center justify-center px-1 py-4">
+    <ul aria-label="Nube de palabras" className="flex flex-wrap items-center justify-center px-2 pb-6 pt-1">
       {centerOut(words).map((w) => {
         const t = Math.sqrt(w.count / max);
         // Las chicas giran más que las grandes, para que las importantes se lean fácil
@@ -65,8 +66,8 @@ function Cloud({ words }: { words: CloudWord[] }) {
             title={`${w.count} ${w.count === 1 ? 'vez' : 'veces'}`}
             className={`font-extrabold leading-none break-all motion-safe:animate-word-bob motion-safe:transition-[font-size] motion-safe:duration-500 ${color}`}
             style={{
-              // Entre 1.15 rem y 3.4 rem; en pantallas chicas lo limita el clamp
-              fontSize: `clamp(1.15rem, ${1.15 + 2.25 * t}rem, ${1.15 + 1.5 * t}rem + 2vw)`,
+              // Entre 1.2 rem y 3.4 rem (desde ~19 px en negrita cuenta como texto grande para el contraste); en pantallas chicas lo limita el clamp
+              fontSize: `clamp(1.2rem, ${1.2 + 2.2 * t}rem, ${1.2 + 1.5 * t}rem + 2vw)`,
               rotate: `${turn.toFixed(1)}deg`,
               margin: `${(0.25 + 0.3 * Math.abs(jitter(w.key, 3))).toFixed(2)}em ${(0.3 + 0.35 * Math.abs(jitter(w.key, 4))).toFixed(2)}em`,
               transform: `translateY(${(jitter(w.key, 5) * 0.35).toFixed(2)}em)`,
@@ -82,25 +83,72 @@ function Cloud({ words }: { words: CloudWord[] }) {
   );
 }
 
-/** El gato con su estela de arcoíris cruzando de lado a lado (quieto si se pidió reducir movimiento). */
+/** El gato cruzando el cielo de lado a lado (quieto si se pidió reducir movimiento). */
 function RainbowFlyer() {
   const [missing, setMissing] = useState(false);
   if (missing) return null;
   return (
-    <div aria-hidden="true" className="relative h-12 overflow-hidden">
-      <div className="absolute top-0 left-0 h-12 flex items-center motion-safe:animate-rainbow-fly">
-        <div className="w-32 sm:w-48 h-7 flex flex-col">
-          {STRIPES.map((c) => (
-            <span key={c} className={`flex-1 ${c}`} />
+    <div aria-hidden="true" className="relative h-14 overflow-hidden">
+      <img
+        src={FLYER_SRC}
+        alt=""
+        onError={() => setMissing(true)}
+        // Pixel art: se agranda sin suavizar
+        className="absolute top-1 left-2 h-11 w-auto max-w-none [image-rendering:pixelated] motion-safe:animate-rainbow-fly"
+      />
+    </div>
+  );
+}
+
+/** Estrellitas de pixel art como las del fondo del gato: [x %, y %, forma, tamaño del pixel]. */
+const STARS: [number, number, 'plus' | 'dots' | 'ring', number][] = [
+  [4, 8, 'plus', 3],
+  [18, 30, 'dots', 2],
+  [31, 6, 'ring', 2],
+  [46, 22, 'plus', 2],
+  [62, 9, 'dots', 3],
+  [78, 26, 'plus', 3],
+  [92, 6, 'ring', 2],
+  [9, 52, 'ring', 2],
+  [27, 70, 'plus', 2],
+  [52, 58, 'dots', 2],
+  [70, 74, 'plus', 2],
+  [88, 50, 'dots', 3],
+  [6, 88, 'plus', 3],
+  [40, 92, 'ring', 2],
+  [60, 86, 'plus', 3],
+  [83, 90, 'ring', 2],
+  [96, 72, 'plus', 2],
+];
+
+/** Cuadritos de cada forma, en una grilla de 7×7 con el centro en (3, 3). */
+const SHAPES: Record<'plus' | 'dots' | 'ring', [number, number][]> = {
+  // Cruz: brazos de 2, un hueco y el punto del centro
+  plus: [[3, 0], [3, 1], [3, 5], [3, 6], [0, 3], [1, 3], [5, 3], [6, 3], [3, 3]],
+  // Solo las puntas
+  dots: [[3, 1], [3, 5], [1, 3], [5, 3]],
+  // Circulito de puntos
+  ring: [[2, 0], [4, 0], [0, 2], [6, 2], [0, 4], [6, 4], [2, 6], [4, 6]],
+};
+
+function Stars() {
+  return (
+    <div aria-hidden="true" className="absolute inset-0">
+      {STARS.map(([x, y, shape, px], i) => (
+        <svg
+          key={i}
+          viewBox="0 0 7 7"
+          width={7 * px}
+          height={7 * px}
+          shapeRendering="crispEdges"
+          className="absolute -translate-x-1/2 -translate-y-1/2 fill-star motion-safe:animate-twinkle"
+          style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-(i * 0.37) % 2.6}s` }}
+        >
+          {SHAPES[shape].map(([cx, cy]) => (
+            <rect key={`${cx}-${cy}`} x={cx} y={cy} width="1" height="1" />
           ))}
-        </div>
-        <img
-          src={FLYER_SRC}
-          alt=""
-          onError={() => setMissing(true)}
-          className="h-12 w-auto -ml-2 motion-safe:animate-cat-float"
-        />
-      </div>
+        </svg>
+      ))}
     </div>
   );
 }
