@@ -13,22 +13,22 @@ export const EMOTIONS: Record<Emotion, { label: string; emoji: string; messages:
   },
   enojado: {
     label: 'Gatito enojado',
-    emoji: '😾',
+    emoji: '😡',
     messages: ['¡Deja de hacerme clic!', 'Un clic más y te boto el vaso de la mesa', 'Ya, ya, ya, entendí'],
   },
   aburrido: {
     label: 'Gatito aburrido',
-    emoji: '🥱',
+    emoji: '😪',
     messages: ['Zzz… avísame cuando vuelvas', 'Me aburrí y me quedé dormido', '¿Hola? ¿Hay alguien?'],
   },
   disociado: {
     label: 'Gatito disociado',
-    emoji: '😶‍🌫️',
+    emoji: '🙃',
     messages: ['…', 'Estoy mirando a la nada', '¿Quién soy? ¿Dónde estoy?', 'Mi alma salió a dar una vuelta'],
   },
   triste: {
     label: 'Gatito triste',
-    emoji: '😿',
+    emoji: '😭',
     messages: ['Chao para siempre…', 'Ni siquiera le dijiste adiós'],
   },
   curioso: {
@@ -38,7 +38,7 @@ export const EMOTIONS: Record<Emotion, { label: string; emoji: string; messages:
   },
   endeudado: {
     label: 'Gatito endeudado',
-    emoji: '💸',
+    emoji: '🤡',
     messages: ['Otro gasto más… mi billetera llora', 'La deuda crece y yo con ella', 'Voy a tener que vender mis croquetas'],
   },
   millonario: {
@@ -53,12 +53,12 @@ export const EMOTIONS: Record<Emotion, { label: string; emoji: string; messages:
   },
   enamorado: {
     label: 'Gatito enamorado',
-    emoji: '😻',
+    emoji: '🫪',
     messages: ['Lo quiero, lo necesito', 'Agregado al corazón (y a la wishlist)'],
   },
   orgulloso: {
     label: 'Gatito orgulloso',
-    emoji: '😼',
+    emoji: '😈',
     messages: ['Vas bien con el presupuesto, así se hace', 'Gatito ahorrador aprueba'],
   },
 };
