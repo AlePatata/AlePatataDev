@@ -129,15 +129,20 @@ async function fetchPage(start: string): Promise<{ html: string; url: string } |
   return null;
 }
 
-/** Nombre, imagen y precio desde el link de una tienda. Siempre responde 200: lo que no encuentra va en null. */
+/** Nombre, imagen y precio desde el link de una tienda; lo que no encuentra va en null. También lo usa /navidad. */
+export async function readProductMeta(url: string): Promise<ProductMeta> {
+  try {
+    const page = await fetchPage(url);
+    return page ? parseProductMeta(page.html, page.url) : EMPTY;
+  } catch {
+    return EMPTY;
+  }
+}
+
+/** Siempre responde 200 si el link es válido. */
 wishlist.post('/preview', async (c) => {
   const body = await c.req.json().catch(() => null);
   const url = typeof body?.url === 'string' ? body.url.trim() : '';
   if (!isSafePublicUrl(url)) return c.json({ error: 'El link no es válido' }, 400);
-  try {
-    const page = await fetchPage(url);
-    return c.json<ProductMeta>(page ? parseProductMeta(page.html, page.url) : EMPTY);
-  } catch {
-    return c.json<ProductMeta>(EMPTY);
-  }
+  return c.json<ProductMeta>(await readProductMeta(url));
 });

@@ -23,3 +23,28 @@ export interface ChristmasResponse {
 export interface ChristmasLogin {
   token: string;
 }
+
+/** Una persona nueva, o lo que se le cambia. */
+export interface ChristmasListInput {
+  name: string;
+  emoji?: string | null;
+}
+
+/** Un regalo nuevo, o lo que se le cambia. */
+export interface ChristmasItemInput {
+  name: string;
+  note?: string | null;
+  url?: string | null;
+  imageUrl?: string | null;
+  price?: number | null;
+}
+
+export const CHRISTMAS_LIMITS = {
+  maxLists: 30,
+  maxItemsPerList: 60,
+  maxPersonName: 40,
+  maxEmoji: 16,
+  maxItemName: 200,
+  maxNote: 500,
+  maxUrl: 2000,
+} as const;

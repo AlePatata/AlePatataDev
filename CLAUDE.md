@@ -105,6 +105,13 @@ worker to fill name/image/price: only public `http(s)` URLs (`isSafePublicUrl`, 
 redirect), 5 s timeout, ~1 MB cap, and the HTML is parsed by the pure, tested `parseProductMeta`. Store
 images are shown with `referrerPolicy="no-referrer"` and a fallback icon.
 
+**Navidad** (see `plan/16-navidad.md`): `/navidad` is a public page (linked as "crismas" in the
+portfolio navbar) with the family's Christmas wishlists. It is not behind Access: it lives under
+`/api/public/navidad` and is protected by the `FAMILY_PASSWORD` secret. Login (rate-limited per IP by the
+`NAVIDAD_LOGIN_LIMIT` binding) returns `HMAC(FAMILY_PASSWORD, "navidad")` as a bearer token; anyone with
+it can add, edit and delete people and gifts. Input is checked by the pure, tested `navidadLogic.ts`.
+The family's names live only in D1 (`christmas_lists`, `christmas_items`), never in the repo.
+
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,
 rage clicks, idle, returning to the tab) live in `src/cats/Cats.tsx`, mounted once in `App.tsx`. Detectors
