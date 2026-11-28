@@ -54,5 +54,5 @@ cumple_painters (voter PRIMARY KEY, last_at)       -- last_at en ms
 1. [x] Plan.
 2. [x] Migración `0011_cumple_pizarra.sql`, `src/shared/pizarra.ts`, lógica pura con tests y API.
 3. [x] Pizarra, paleta y relojito en `/cum`.
-4. [ ] Botón "Borrar pizarra" en Ajustes → Cum.
+4. [x] Botón "Borrar pizarra" en Ajustes → Cum.
 5. [ ] Aplicar la migración en producción antes del merge.

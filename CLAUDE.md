@@ -119,6 +119,11 @@ first is a Menti-style word cloud: the owner manages questions in Ajustes → Cu
 `/api/public/cumple/answers`, identified by a random browser id in `X-Cumple-Voter` and rate-limited per IP
 by the `CUMPLE_ANSWER_LIMIT` binding. Words are grouped by `wordKey` (pure, tested `cumpleLogic.ts`). The
 page polls every 4 s; the cloud is hand-written in `src/components/WordCloud.tsx`.
+The second activity is a 32×32 pixel board (see `plan/18-pizarra.md`): each browser id may paint one
+square per minute (`cumple_painters`, claimed with a conditional upsert; `CUMPLE_PIXEL_LIMIT` per IP).
+Colors are a fixed `PALETTE` in `src/shared/pizarra.ts` stored by index, so only append to it. The board
+travels as one character per cell (`encodeBoard`, pure and tested in `pizarraLogic.ts`); the owner can
+clear it from Ajustes → Cum.
 
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,

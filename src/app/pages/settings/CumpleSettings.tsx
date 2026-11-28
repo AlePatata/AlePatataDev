@@ -7,8 +7,18 @@ import { card, errorText, input, primary } from './ui';
 const small =
   'min-h-10 px-3 flex items-center gap-1.5 rounded-full border border-line text-sm text-ink-soft hover:text-accent hover:border-accent';
 
-/** Las preguntas de la nube de palabras de /cum (plan/17-cumple.md). */
+/** Ajustes → Cum: la nube de palabras y la pizarra. */
 export function CumpleSettings() {
+  return (
+    <div className="space-y-4">
+      <WordCloudSettings />
+      <PizarraSettings />
+    </div>
+  );
+}
+
+/** Las preguntas de la nube de palabras de /cum (plan/17-cumple.md). */
+function WordCloudSettings() {
   const [questions, setQuestions] = useState<CumpleQuestion[]>();
   const [prompt, setPrompt] = useState('');
   const [error, setError] = useState<string>();
@@ -152,6 +162,45 @@ export function CumpleSettings() {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** La pizarra de pixeles (plan/18-pizarra.md): por ahora solo se puede borrar entera. */
+function PizarraSettings() {
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [error, setError] = useState<string>();
+
+  async function clear() {
+    if (!confirm('¿Borrar todos los cuadritos de la pizarra?')) return;
+    setState('busy');
+    setError(undefined);
+    try {
+      await api('/api/cumple/pixels', { method: 'DELETE' });
+      setState('done');
+    } catch (e) {
+      setError(errorText(e));
+      setState('idle');
+    }
+  }
+
+  return (
+    <div className={card}>
+      <h2 className="text-lg font-semibold text-ink">Pizarra</h2>
+      <p className="text-sm text-ink-muted">
+        Cada invitado pinta un cuadrito por minuto en{' '}
+        <a href="/cum" className="underline decoration-mark hover:text-accent">
+          /cum
+        </a>
+        . Si alguien dibuja algo feo, se puede tapar pintando encima o borrar todo.
+      </p>
+      <div className="flex items-center gap-3">
+        <button type="button" disabled={state === 'busy'} onClick={clear} className={`${small} hover:text-danger hover:border-danger`}>
+          <Trash2 size={16} /> Borrar pizarra
+        </button>
+        {state === 'done' && <span className="text-sm text-positive">Listo, quedó en blanco.</span>}
+      </div>
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }
