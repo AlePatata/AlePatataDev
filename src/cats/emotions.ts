@@ -4,49 +4,61 @@ import type { Emotion } from '../shared/cats';
 
 export type { Emotion };
 
-export const EMOTIONS: Record<Emotion, { label: string; messages: string[] }> = {
+/** `label` es el nombre en Ajustes → Gatitos; `emoji` es el título de la burbuja del gatito. */
+export const EMOTIONS: Record<Emotion, { label: string; emoji: string; messages: string[] }> = {
   ansioso: {
     label: 'Gatito ansioso',
+    emoji: '😰',
     messages: ['¡¿Por qué tan rápido?!', 'Respira… el mouse no se va a escapar', 'Me estás poniendo nervioso'],
   },
   enojado: {
     label: 'Gatito enojado',
+    emoji: '😡',
     messages: ['¡Deja de hacerme clic!', 'Un clic más y te boto el vaso de la mesa', 'Ya, ya, ya, entendí'],
   },
   aburrido: {
     label: 'Gatito aburrido',
+    emoji: '😪',
     messages: ['Zzz… avísame cuando vuelvas', 'Me aburrí y me quedé dormido', '¿Hola? ¿Hay alguien?'],
   },
   disociado: {
     label: 'Gatito disociado',
+    emoji: '🙃',
     messages: ['…', 'Estoy mirando a la nada', '¿Quién soy? ¿Dónde estoy?', 'Mi alma salió a dar una vuelta'],
   },
   triste: {
     label: 'Gatito triste',
+    emoji: '😭',
     messages: ['Chao para siempre…', 'Ni siquiera le dijiste adiós'],
   },
   curioso: {
     label: 'Gatito curioso',
+    emoji: '🤔',
     messages: ['¿Eso es todo? ¿No hay más?', 'Llegaste al final… ¿y ahora qué?'],
   },
   endeudado: {
     label: 'Gatito endeudado',
+    emoji: '🤡',
     messages: ['Otro gasto más… mi billetera llora', 'La deuda crece y yo con ella', 'Voy a tener que vender mis croquetas'],
   },
   millonario: {
     label: 'Gatito millonario',
+    emoji: '🤑',
     messages: ['¡Plata! Ahora sí me compro el atún caro', 'Soy un gatito de negocios', 'Lucas, lucas, lucas'],
   },
   panico: {
     label: 'Gatito en pánico',
+    emoji: '😱',
     messages: ['¡TE PASASTE DEL PRESUPUESTO!', 'Esto no es un simulacro'],
   },
   enamorado: {
     label: 'Gatito enamorado',
+    emoji: '🫪',
     messages: ['Lo quiero, lo necesito', 'Agregado al corazón (y a la wishlist)'],
   },
   orgulloso: {
     label: 'Gatito orgulloso',
+    emoji: '😈',
     messages: ['Vas bien con el presupuesto, así se hace', 'Gatito ahorrador aprueba'],
   },
 };
