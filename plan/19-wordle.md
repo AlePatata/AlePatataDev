@@ -26,7 +26,7 @@ cuentas, solo el id al azar del navegador que ya usan la nube y la pizarra.
   nuevo, pero el ranking va por hora y ya llegaría tarde. Además hay un límite por IP
   (`CUMPLE_WORDLE_LIMIT`, 120 por minuto, holgado por el wifi compartido).
 - **Colores como en Wordle**, con letras repetidas bien contadas (primero las verdes, después las
-  amarillas según las que quedan). Lógica pura y testeada en `wordleLogic.ts`. Se reusan los colores
+  amarillas según las que quedan). Lógica pura y testeada en `cumpleWordleLogic.ts`. Se reusan los colores
   del tema `wordle-hit/near/miss` y las amarillas llevan un punto, como en `/hobbies`.
 - **Ranking**: al resolverlo se guarda la hora del servidor y en cuántos intentos
   (`cumple_wordle_solvers`). Después se puede poner un nombre (1–20 caracteres, una sola vez); sin nombre
@@ -57,7 +57,7 @@ cumple_wordle_solvers (id, date, voter, name, tries, solved_at)       -- UNIQUE 
 ## Pasos
 
 1. [x] Plan.
-2. [ ] Migración `0012_cumple_wordle.sql`, `src/shared/wordle.ts`, lógica pura con tests y API.
+2. [x] Migración `0012_cumple_wordle.sql`, `src/shared/cumpleWordle.ts`, lógica pura con tests y API.
 3. [ ] Wordle en `/cum`: tablero, teclado y ranking.
 4. [ ] Palabras por día y ranking en Ajustes → Cum.
 5. [ ] Aplicar las migraciones en producción antes del merge.
