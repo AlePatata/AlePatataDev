@@ -86,7 +86,9 @@ export function Cats() {
           className="flex items-end gap-2 text-left motion-safe:animate-cat-in"
         >
           <span className="relative mb-12 max-w-[13rem] rounded-2xl bg-card border border-line-soft shadow-lg px-3 py-2 text-sm text-ink">
-            <span className="block text-xs font-semibold text-accent">{EMOTIONS[mood.emotion].label}</span>
+            <span aria-label={EMOTIONS[mood.emotion].label} role="img" className="block text-lg leading-tight">
+              {EMOTIONS[mood.emotion].emoji}
+            </span>
             {mood.message}
           </span>
           <CatFace
