@@ -58,6 +58,6 @@ cumple_wordle_solvers (id, date, voter, name, tries, solved_at)       -- UNIQUE 
 
 1. [x] Plan.
 2. [x] Migración `0012_cumple_wordle.sql`, `src/shared/cumpleWordle.ts`, lógica pura con tests y API.
-3. [ ] Wordle en `/cum`: tablero, teclado y ranking.
+3. [x] Wordle en `/cum`: tablero, teclado y ranking.
 4. [ ] Palabras por día y ranking en Ajustes → Cum.
 5. [ ] Aplicar las migraciones en producción antes del merge.

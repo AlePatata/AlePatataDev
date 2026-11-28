@@ -36,6 +36,7 @@
   --color-wordle-hit: var(--theme-wordle-hit);
   --color-wordle-near: var(--theme-wordle-near);
   --color-wordle-miss: var(--theme-wordle-miss);
+  --color-wordle-ink: var(--theme-wordle-ink);
   --color-positive: var(--theme-positive);
   --color-danger: var(--theme-danger);
   --color-danger-soft: var(--theme-danger-soft);
@@ -139,6 +140,8 @@
   --theme-wordle-hit: #5ba754;
   --theme-wordle-near: #cdaf33;
   --theme-wordle-miss: #787c7e;
+  /* Letras sobre las casillas del Wordle de /cum: oscuras, porque el blanco no se lee sobre el amarillo */
+  --theme-wordle-ink: var(--color-rose-950);
   --theme-positive: var(--color-emerald-600);
   --theme-danger: var(--color-rose-700);
   --theme-danger-soft: var(--color-rose-100);
@@ -188,6 +191,7 @@
   --theme-wordle-hit: #3c8836;
   --theme-wordle-near: #ac942f;
   --theme-wordle-miss: #7f849c; /* Overlay1 */
+  --theme-wordle-ink: #11111b; /* Crust */
   --theme-positive: #a6e3a1; /* Green */
   --theme-danger: #f38ba8; /* Red */
   --theme-danger-soft: color-mix(in oklab, #f38ba8 15%, var(--ctp-surface0));

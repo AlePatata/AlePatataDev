@@ -5,6 +5,7 @@ import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
 import { cumpleApi, startPolling } from './cumple/api';
 import { PizarraActivity } from './cumple/PizarraActivity';
+import { WordleActivity } from './cumple/WordleActivity';
 import { BIRTHDAY, CUMPLE_LIMITS, countdown, type CumpleState } from '../shared/cumple';
 
 // Cuenta regresiva del cum y actividades para los invitados (plan/17-cumple.md)
@@ -41,6 +42,7 @@ export default function Cumple() {
           </h2>
           <WordCloudActivity />
           <PizarraActivity />
+          <WordleActivity />
         </section>
       </div>
     </Layout>
