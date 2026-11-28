@@ -16,18 +16,19 @@ async function categoryExists(db: D1Database, id: number | null | undefined) {
   return id == null || (await db.prepare('SELECT 1 FROM categories WHERE id = ?').bind(id).first()) !== null;
 }
 
-/** `GET /api/transactions?month=aaaa-mm&q=texto&account=tarjeta_credito&category=3|none` */
+/** `GET /api/transactions?month=aaaa-mm&q=texto&account=tarjeta_credito&category=3|none`; sin `month`, todos los meses. */
 transactions.get('/', async (c) => {
-  const range = monthRange(c.req.query('month') ?? '');
-  if (!range) return c.json({ error: 'Mes inválido (aaaa-mm)' }, 400);
+  const month = c.req.query('month');
+  const range = month === undefined ? null : monthRange(month);
+  if (month !== undefined && !range) return c.json({ error: 'Mes inválido (aaaa-mm)' }, 400);
   const q = c.req.query('q')?.trim();
   const account = c.req.query('account') as AccountFilter | undefined;
   if (account && !ACCOUNT_FILTERS.includes(account)) return c.json({ error: 'Cuenta inválida' }, 400);
   const category = c.req.query('category');
   if (category && category !== 'none' && !/^\d+$/.test(category)) return c.json({ error: 'Categoría inválida' }, 400);
 
-  const where = ['t.date >= ?', 't.date < ?'];
-  const params: (string | number)[] = [...range];
+  const where = range ? ['t.date >= ?', 't.date < ?'] : ['1 = 1'];
+  const params: (string | number)[] = range ? [...range] : [];
   if (q) {
     where.push("t.description LIKE ? ESCAPE '\\'");
     params.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`);
