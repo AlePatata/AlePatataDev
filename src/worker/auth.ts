@@ -8,6 +8,18 @@ export interface Secrets {
   PARTNER_EMAIL: string;
   /** Solo en `.dev.vars`: salta la validación del JWT. Nunca se define en producción. */
   DEV_AUTH_EMAIL?: string;
+  /** Cookie de nytimes.com (`NYT-S=...`) para leer mis partidas de Wordle. Ver plan/13-hobbies.md. */
+  NYT_COOKIE?: string;
+  /** ApeKey de Monkeytype (monkeytype.com → Account → Ape Keys), solo lectura. */
+  MONKEYTYPE_APE_KEY?: string;
+  /** ID con que csTimer exporta a su servidor. Es una contraseña: quien lo tenga lee y sobrescribe mis tiempos. */
+  CSTIMER_ID?: string;
+  /** API de Claude, para categorizar lo que las reglas no reconocen. Ver plan/15-categorias-claude.md. */
+  ANTHROPIC_API_KEY?: string;
+  /** Opcional: token de GitHub de solo lectura, para no depender del límite por IP. Ver plan/13-hobbies.md. */
+  GITHUB_TOKEN?: string;
+  /** Contraseña de /navidad, compartida con la familia. Ver plan/16-navidad.md. */
+  FAMILY_PASSWORD?: string;
 }
 
 export type AppEnv = {

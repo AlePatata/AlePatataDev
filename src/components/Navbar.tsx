@@ -2,12 +2,17 @@ import { Menu, X } from 'lucide-react';
 import { BsGithub, BsLinkedin } from "react-icons/bs";
 import { useState } from 'react';
 import { about } from '../data/data';
+import { CatAmountControl } from '../cats/CatAmountControl';
 import { ThemeToggle } from './ThemeToggle';
 
 const navLinks = [
-  { href: '#sobre-mi', label: 'Sobre mí' },
-  { href: '#proyectos', label: 'Proyectos' },
-  { href: '#curriculum', label: 'Curriculum' },
+  // Con "/" delante también sirven desde /hobbies
+  { href: '/#sobre-mi', label: 'Sobre mí' },
+  { href: '/#proyectos', label: 'Proyectos' },
+  { href: '/#curriculum', label: 'Curriculum' },
+  { href: '/hobbies', label: 'Hobbies' },
+  // Las wishlists navideñas de la familia (con contraseña, plan/16-navidad.md)
+  { href: '/navidad', label: 'crismas' },
 ];
 
 export function Navbar() {
@@ -16,7 +21,7 @@ export function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-bar/80 backdrop-blur-md border-b border-line">
       <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-        <a href="#" className="text-xl font-bold text-accent">
+        <a href="/" className="text-xl font-bold text-accent">
           &lt;div&gt;
         </a>
 
@@ -41,10 +46,14 @@ export function Navbar() {
           <a href="/app" className="text-sm text-ink-faint hover:text-accent transition-colors">
             Entrar
           </a>
-          <ThemeToggle />
+          <div className="flex items-center gap-1">
+            <CatAmountControl />
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="md:hidden flex items-center gap-1">
+          <CatAmountControl />
           <ThemeToggle />
           <button
             type="button"

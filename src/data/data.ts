@@ -1,4 +1,4 @@
-import type { Curriculum, Project } from '../types/index';
+import type { Curriculum, Hobby, Project } from '../types/index';
 
 export const projects: Project[] = [
   {
@@ -67,3 +67,52 @@ export const about = {
   github: 'https://github.com/AlePatata',
   linkedin: 'https://linkedin.com/in/alejandra-campos-urbina'
 };
+// Los datos de cada hobby los trae el Worker (ver plan/13-hobbies.md)
+export const hobbies: Hobby[] = [
+  {
+    source: 'codeforces',
+    icon: '/hobby-icons/codeforces.png',
+    short: 'Codeforces',
+    name: 'Programación competitiva',
+    description: 'Problemas y concursos en Codeforces.',
+    url: 'https://codeforces.com/profile/AlePatata92',
+  },
+  {
+    source: 'monkeytype',
+    icon: '/hobby-icons/monkeytype.png',
+    short: 'Typing',
+    name: 'Typing',
+    description: 'Tests de velocidad en Monkeytype.',
+    url: 'https://monkeytype.com/profile/AlePatata92',
+  },
+  {
+    source: 'trakt',
+    icon: '/hobby-icons/trakt.png',
+    short: 'Pelis y series',
+    name: 'Películas y series',
+    description: 'Lo que voy viendo, registrado en Trakt.',
+    url: 'https://trakt.tv/users/alepatata92',
+  },
+  {
+    source: 'wordle',
+    icon: '/hobby-icons/wordle.png',
+    short: 'Wordle',
+    name: 'Wordle',
+    description: 'El Wordle diario de la NYT, sin spoilers: solo los colores.',
+  },
+  {
+    source: 'cube',
+    icon: '/hobby-icons/cube.png',
+    short: 'Cubos',
+    name: 'Cubos Rubik',
+    description: 'Mis tiempos de csTimer, con las medias como en la WCA.',
+  },
+  {
+    source: 'claude',
+    icon: '/hobby-icons/claude.png',
+    short: 'Vibe coding',
+    name: 'Vibe coding',
+    description: 'Esta misma página la voy haciendo con Claude Code: lo que hicimos y la última feature.',
+    url: 'https://github.com/AlePatata/AlePatataDev',
+  },
+];

@@ -1,8 +1,12 @@
 import { Hono } from 'hono';
-import { requireAuth, type AppEnv } from './auth';
+import { requireAuth, type AppEnv, type Secrets } from './auth';
+import { cats, publicCats } from './cats';
 import { categories, rules } from './categories';
 import { settings, summary, trends } from './dashboard';
+import { hobbiesAdmin, publicHobbies } from './hobbies';
+import { publicNavidad } from './navidad';
 import { statements } from './statements';
+import { runSync } from './sync';
 import { transactions } from './transactions';
 import { wishlist } from './wishlist';
 
@@ -15,6 +19,13 @@ app.get('/health', async (c) => {
   return c.json({ ok: true });
 });
 
+// Lo de /hobbies, también público (Access tiene un Bypass solo para /api/public/*)
+app.route('/public/hobbies', publicHobbies);
+// Cómo se ve cada gatito, también público: salen en el portafolio (Access tiene un Bypass para /api/public/*)
+app.route('/public/cats', publicCats);
+// Wishlists navideñas: públicas para Access, pero con la contraseña de la familia (plan/16-navidad.md)
+app.route('/public/navidad', publicNavidad);
+
 app.use('*', requireAuth);
 
 app.get('/me', (c) => c.json({ email: c.get('email'), role: c.get('role') }));
@@ -26,7 +37,15 @@ app.route('/settings', settings);
 app.route('/summary', summary);
 app.route('/trends', trends);
 app.route('/wishlist', wishlist);
+app.route('/hobbies', hobbiesAdmin);
+app.route('/cats', cats);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 
-export default app;
+export default {
+  fetch: app.fetch,
+  // Cron de wrangler.jsonc: trae los datos de los hobbies (ver plan/13-hobbies.md)
+  scheduled(_controller, env, ctx) {
+    ctx.waitUntil(runSync(env));
+  },
+} satisfies ExportedHandler<Env & Secrets>;

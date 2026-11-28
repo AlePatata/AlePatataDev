@@ -1,5 +1,7 @@
 import { Heart, LayoutDashboard, Receipt, Settings, Table2, Upload, type LucideIcon } from 'lucide-react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { CatAmountControl } from '../cats/CatAmountControl';
+import { usePartnerLove } from '../cats/usePartnerLove';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ComingSoon } from './ComingSoon';
 import { DataPage } from './pages/DataPage';
@@ -29,6 +31,7 @@ const sections: Section[] = [
 
 export default function AppShell() {
   const { me, error } = useMe();
+  usePartnerLove(me?.role === 'partner');
 
   if (error) {
     return (
@@ -57,7 +60,10 @@ export default function AppShell() {
         <a href="/" className="text-xl font-bold text-accent">
           &lt;div&gt;
         </a>
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          <CatAmountControl />
+          <ThemeToggle />
+        </div>
       </header>
 
       <nav className="fixed bottom-0 inset-x-0 z-50 pb-[env(safe-area-inset-bottom)] bg-bar/90 backdrop-blur-md border-t border-line md:static md:pb-0 md:w-56 md:min-h-screen md:border-t-0 md:border-r md:bg-bar">
@@ -65,14 +71,17 @@ export default function AppShell() {
           <a href="/" className="text-xl font-bold text-accent">
             &lt;div&gt;
           </a>
-          <ThemeToggle />
+          <div className="flex items-center">
+            <CatAmountControl align="left" />
+            <ThemeToggle />
+          </div>
         </div>
         <ul className="flex md:flex-col md:gap-1 md:px-3">
           {allowed.map(({ path, label, icon: Icon }) => (
             <li key={path} className="flex-1 min-w-0 md:flex-none">
               <NavLink
                 to={path ? `/app/${path}` : '/app'}
-                end
+                end={!path}
                 className={({ isActive }) =>
                   `flex flex-col items-center gap-1 px-0 py-2 text-[0.6875rem] min-[360px]:text-xs md:flex-row md:px-3 md:gap-3 md:text-base md:rounded-lg transition-colors ${
                     isActive ? 'text-accent md:bg-soft' : 'text-ink hover:text-accent'
@@ -93,7 +102,7 @@ export default function AppShell() {
             <Route
               key={path}
               index={path === ''}
-              path={path || undefined}
+              path={path ? `${path}/*` : undefined}
               element={Page ? <Page /> : <ComingSoon title={label} />}
             />
           ))}

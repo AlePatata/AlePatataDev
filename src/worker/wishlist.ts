@@ -1,7 +1,6 @@
 import { Hono } from 'hono';
 import type { ItemInput, ProductMeta, WishlistItem, WishlistResponse } from '../shared/wishlist';
 import type { AppEnv } from './auth';
-import { loadSettings } from './db';
 import { isSafePublicUrl, parseProductMeta, validateItem, validateReorder } from './wishlistLogic';
 
 export const wishlist = new Hono<AppEnv>();
@@ -13,14 +12,11 @@ const cleanText = (v: string | null | undefined) => (v == null || !v.trim() ? nu
 
 /** Pendientes por prioridad, después los comprados (el más reciente primero). */
 wishlist.get('/', async (c) => {
-  const [{ results }, settings] = await Promise.all([
-    c.env.DB.prepare(
-      `SELECT ${COLUMNS} FROM wishlist_items
-        ORDER BY status = 'bought', CASE WHEN status = 'pending' THEN priority END, bought_at DESC, id`,
-    ).all<WishlistItem>(),
-    loadSettings(c.env.DB),
-  ]);
-  return c.json<WishlistResponse>({ items: results, names: { owner: settings.ownerName, partner: settings.partnerName } });
+  const { results } = await c.env.DB.prepare(
+    `SELECT ${COLUMNS} FROM wishlist_items
+      ORDER BY status = 'bought', CASE WHEN status = 'pending' THEN priority END, bought_at DESC, id`,
+  ).all<WishlistItem>();
+  return c.json<WishlistResponse>({ items: results });
 });
 
 /** Un item nuevo queda al final de los pendientes. Se guarda el rol de quien lo agregó, no su email. */
@@ -133,15 +129,20 @@ async function fetchPage(start: string): Promise<{ html: string; url: string } |
   return null;
 }
 
-/** Nombre, imagen y precio desde el link de una tienda. Siempre responde 200: lo que no encuentra va en null. */
+/** Nombre, imagen y precio desde el link de una tienda; lo que no encuentra va en null. También lo usa /navidad. */
+export async function readProductMeta(url: string): Promise<ProductMeta> {
+  try {
+    const page = await fetchPage(url);
+    return page ? parseProductMeta(page.html, page.url) : EMPTY;
+  } catch {
+    return EMPTY;
+  }
+}
+
+/** Siempre responde 200 si el link es válido. */
 wishlist.post('/preview', async (c) => {
   const body = await c.req.json().catch(() => null);
   const url = typeof body?.url === 'string' ? body.url.trim() : '';
   if (!isSafePublicUrl(url)) return c.json({ error: 'El link no es válido' }, 400);
-  try {
-    const page = await fetchPage(url);
-    return c.json<ProductMeta>(page ? parseProductMeta(page.html, page.url) : EMPTY);
-  } catch {
-    return c.json<ProductMeta>(EMPTY);
-  }
+  return c.json<ProductMeta>(await readProductMeta(url));
 });

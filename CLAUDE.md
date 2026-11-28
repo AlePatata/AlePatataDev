@@ -89,15 +89,18 @@ categorized.
 **Categories, rules and the dashboard** (see `plan/08-fase-2.md`): categories have a `kind` (`expense`,
 `refund` = subtracts from spending, `income` = actual income). Rules are "description contains pattern →
 category"; the longest matching pattern wins (`src/worker/rules.ts`), and they apply on import and via
-`POST /api/rules/apply`. All monthly math lives in the pure `monthSummary` / `trend`
+`POST /api/rules/apply`. What the rules miss goes to Claude (`src/worker/categorize.ts`, see
+`plan/15-categorias-claude.md`): after each import and from Gastos → "Categorizar con Claude"; only
+descriptions and charge/credit are sent, never `traspaso` rows (they carry people's names), and the
+answer is re-checked by the pure, tested `categorizeLogic.ts`. Needs the `ANTHROPIC_API_KEY` secret. All monthly math lives in the pure `monthSummary` / `trend`
 (`src/worker/summary.ts`, tested) and is served by `/api/summary` and `/api/trends`; "today" is computed in
 Chile time. Seeded rules in migrations must stay generic: rules with people's names are created from the
 app and live only in D1. Charts are hand-written SVG/CSS (no chart library); colors were validated with
 the `dataviz` skill's script - re-run it if you change them.
 
 **Wishlist** (see `plan/10-fase-3.md`): a list shared by owner and partner; the partner can do everything
-in it (and nothing outside it). Items store the creator's **role**, never an email; display names come
-from settings (`owner_name`, `partner_name`). `POST /api/wishlist/preview` fetches a store page from the
+in it (and nothing outside it). Items store the creator's **role**, never an email; display names are fixed
+in `AUTHOR_NAMES` (`src/shared/wishlist.ts`). `POST /api/wishlist/preview` fetches a store page from the
 worker to fill name/image/price: only public `http(s)` URLs (`isSafePublicUrl`, re-checked on every
 redirect), 5 s timeout, ~1 MB cap, and the HTML is parsed by the pure, tested `parseProductMeta`. Store
 images are shown with `referrerPolicy="no-referrer"` and a fallback icon.
@@ -107,6 +110,26 @@ without `month`) into a read-only spreadsheet-like table with filters and column
 exactly the visible rows, built in the browser by the pure, tested `toCsv` (`src/app/csv.ts`): `;` separator,
 UTF-8 BOM and CRLF so Spanish Excel opens it, and text cells starting with `= + - @` get a `'` prefix (no
 formula injection).
+
+**Navidad** (see `plan/16-navidad.md`): `/navidad` is a public page (linked as "crismas" in the
+portfolio navbar) with the family's Christmas wishlists. It is not behind Access: it lives under
+`/api/public/navidad` and is protected by the `FAMILY_PASSWORD` secret. Login (rate-limited per IP by the
+`NAVIDAD_LOGIN_LIMIT` binding) returns `HMAC(FAMILY_PASSWORD, "navidad")` as a bearer token; anyone with
+it can add, edit and delete people and gifts. Input is checked by the pure, tested `navidadLogic.ts`.
+The family's names live only in D1 (`christmas_lists`, `christmas_items`), never in the repo.
+
+**Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
+call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,
+rage clicks, idle, returning to the tab) live in `src/cats/Cats.tsx`, mounted once in `App.tsx`. Detectors
+are pure and tested (`detectors.ts`). How much cat (0–100 %, per device in `localStorage`) lives in
+`amount.ts`: it sets the chance each trigger shows a cat and how many fit at once (`CatAmountControl` next
+to the theme toggle). Cat colors are the `cat-*` theme roles; animations use `motion-safe:`.
+Each emotion can also get its own images from Ajustes → Gatitos (see `plan/14-gatitos-imagenes.md`):
+1–8 frames that loop as an animation, a frame duration and custom phrases; without images the drawn
+`CatSvg` shows. Always render a cat with `CatFace`, never `CatSvg` directly. Emotion ids live in
+`src/shared/cats.ts` (shared with the worker). Images are stored in D1 (`cat_frames`), sniffed from their
+bytes (PNG/JPEG/GIF/WebP only, never SVG) and served **publicly** from `/api/public/cats/frames/:id`
+with an immutable cache, because the cats also show on the portfolio; editing is owner-only.
 
 **Frontend app**: `AppShell` calls `/api/me` and builds the nav from the role (owner: Dashboard, Gastos,
 Datos, Importar, Wishlist, Ajustes; partner: Wishlist only). Pages live in `src/app/pages/` and are attached via
