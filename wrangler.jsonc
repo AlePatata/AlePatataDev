@@ -35,7 +35,7 @@
 		{ "name": "NAVIDAD_LOGIN_LIMIT", "namespace_id": "1601", "simple": { "limit": 10, "period": 60 } },
 		{ "name": "CUMPLE_ANSWER_LIMIT", "namespace_id": "1602", "simple": { "limit": 20, "period": 60 } },
 		// Holgado: en la fiesta muchos invitados comparten el wifi (plan/18-pizarra.md)
-		{ "name": "CUMPLE_PIXEL_LIMIT", "namespace_id": "1603", "simple": { "limit": 60, "period": 60 } }
+		{ "name": "CUMPLE_PIXEL_LIMIT", "namespace_id": "1603", "simple": { "limit": 200, "period": 60 } }
 	],
 	// Sincroniza los hobbies cada 2 horas (src/worker/sync.ts)
 	"triggers": { "crons": ["0 */2 * * *"] },

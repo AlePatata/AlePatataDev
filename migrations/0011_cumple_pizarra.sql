@@ -1,4 +1,4 @@
--- Ver plan/18-pizarra.md. Pizarra de pixeles del cumple: un cuadrito por minuto por navegador.
+-- Ver plan/18-pizarra.md. Pizarra de pixeles del cumple: un cuadrito cada 20 segundos por navegador.
 CREATE TABLE cumple_pixels (
   x INTEGER NOT NULL,
   y INTEGER NOT NULL,

@@ -53,13 +53,13 @@ describe('waitFor', () => {
     expect(waitFor(null, 1000)).toBe(0);
   });
 
-  it('cuenta lo que falta del minuto', () => {
+  it('cuenta lo que falta de la espera', () => {
     expect(waitFor(1000, 1000)).toBe(BOARD.cooldownMs);
-    expect(waitFor(1000, 21_000)).toBe(BOARD.cooldownMs - 20_000);
+    expect(waitFor(1000, 6000)).toBe(BOARD.cooldownMs - 5000);
     expect(waitFor(1000, 1000 + BOARD.cooldownMs + 5)).toBe(0);
   });
 
-  it('no espera más de un minuto aunque la hora guardada esté en el futuro', () => {
+  it('no espera más que la espera completa aunque la hora guardada esté en el futuro', () => {
     expect(waitFor(10_000_000, 0)).toBe(BOARD.cooldownMs);
   });
 });

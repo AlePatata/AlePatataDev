@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Lock, LockOpen, Pencil, Plus, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { CUMPLE_LIMITS, type CumpleQuestion, type CumpleQuestionInput } from '../../../shared/cumple';
+import { BOARD } from '../../../shared/pizarra';
 import { api } from '../../api';
 import { card, errorText, input, primary } from './ui';
 
@@ -188,7 +189,7 @@ function PizarraSettings() {
     <div className={card}>
       <h2 className="text-lg font-semibold text-ink">Pizarra</h2>
       <p className="text-sm text-ink-muted">
-        Cada invitado pinta un cuadrito por minuto en{' '}
+        Cada invitado pinta un cuadrito cada {BOARD.cooldownMs / 1000} segundos en{' '}
         <a href="/cum" className="underline decoration-mark hover:text-accent">
           /cum
         </a>

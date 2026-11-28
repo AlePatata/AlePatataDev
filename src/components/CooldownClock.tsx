@@ -30,7 +30,7 @@ export function CooldownClock({ readyAt, totalMs }: { readyAt: number; totalMs: 
     <div className="flex items-center gap-2">
       <svg viewBox="-24 -24 48 48" className="size-12 shrink-0" aria-hidden="true">
         <circle r="20" className="fill-soft stroke-line" strokeWidth="2" />
-        {/* Marcas de los 5 segundos */}
+        {/* Marcas de la esfera */}
         {Array.from({ length: 12 }, (_, i) => (
           <line key={i} y1="-20" y2="-17" className="stroke-ink-faint" strokeWidth="1.5" transform={`rotate(${i * 30})`} />
         ))}

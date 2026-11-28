@@ -5,7 +5,7 @@ Planificada el 2026-11-28. Se trabaja en la rama `cumple`, después de [17](17-c
 ## Qué es
 
 La segunda actividad de `/cum`, debajo de la nube de palabras: una **pizarra cuadriculada** donde
-cualquiera puede pintar **un cuadrito por minuto**. Hay una paleta de colores fijos, un relojito que
+cualquiera puede pintar **un cuadrito cada 20 segundos**. Hay una paleta de colores fijos, un relojito que
 muestra cuánto falta para poder pintar de nuevo y una descripción muy chiquita.
 
 ## Decisiones
@@ -17,10 +17,10 @@ muestra cuánto falta para poder pintar de nuevo y una descripción muy chiquita
   verde, azul, morado, rosado del pan, masa, gris, negro, blanco y el azul del cielo) más los 14 acentos
   de Catppuccin Mocha. Son colores de contenido, no del tema: se ven igual en modo claro y oscuro. Se
   guarda el índice, así que **solo se agregan colores al final**, nunca se reordenan.
-- **Un cuadrito por minuto por navegador**: se usa el mismo id al azar de la nube (`X-Cumple-Voter`). El
+- **Un cuadrito cada 20 segundos por navegador** (`BOARD.cooldownMs`; al principio era un minuto, pero se hacía largo): se usa el mismo id al azar de la nube (`X-Cumple-Voter`). El
   servidor guarda cuándo pintó cada id (`cumple_painters`) y lo actualiza con un upsert condicional
-  (solo si ya pasó el minuto), así dos clics al mismo tiempo no pintan dos veces. Como el id se puede
-  borrar, hay además un límite por IP (`CUMPLE_PIXEL_LIMIT`, 60 por minuto: holgado porque en la fiesta
+  (solo si ya pasó la espera), así dos clics al mismo tiempo no pintan dos veces. Como el id se puede
+  borrar, hay además un límite por IP (`CUMPLE_PIXEL_LIMIT`, 200 por minuto: holgado porque en la fiesta
   muchos invitados comparten el wifi).
 - **El servidor manda cuánto falta** (`waitMs`), y el relojito cuenta desde ahí: no depende de que la
   hora del celular esté bien.
@@ -29,10 +29,10 @@ muestra cuánto falta para poder pintar de nuevo y una descripción muy chiquita
   para pintar.
 - **La grilla es un SVG** (un `rect` por casilla pintada) con un solo manejador de clics, no 1024
   botones.
-- **Relojito**: un círculo que se va llenando y una manecilla que da la vuelta en el minuto, con los
+- **Relojito**: un círculo que se va llenando y una manecilla que da la vuelta mientras dura la espera, con los
   segundos al medio. Con "reducir movimiento" solo cambian los números.
 - **Moderación**: en Ajustes → Cum puedo borrar toda la pizarra. Pintar encima es la otra forma de tapar
-  algo, y a un cuadrito por minuto cuesta dibujar algo feo.
+  algo, y de a un cuadrito cuesta dibujar algo feo.
 - Validación pura y testeada (`pizarraLogic.ts`): casilla dentro de la grilla, color de la paleta.
 
 ## Datos
@@ -46,7 +46,7 @@ cumple_painters (voter PRIMARY KEY, last_at)       -- last_at en ms
 
 - `GET  /api/public/cumple/board` → `{ cells, waitMs }`
 - `POST /api/public/cumple/pixels` `{ x, y, color }` → `{ cells, waitMs }` (429 con `waitMs` si aún no
-  pasa el minuto)
+  pasa la espera)
 - `DELETE /api/cumple/pixels` (dueña) → borra la pizarra
 
 ## Pasos

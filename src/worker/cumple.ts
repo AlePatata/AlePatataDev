@@ -105,7 +105,7 @@ publicCumple.post('/pixels', async (c) => {
 
   const db = c.env.DB;
   const now = Date.now();
-  // Solo se actualiza si ya pasó el minuto: dos clics a la vez no pintan dos veces
+  // Solo se actualiza si ya pasó la espera: dos clics a la vez no pintan dos veces
   const claimed = await db
     .prepare(
       `INSERT INTO cumple_painters (voter, last_at) VALUES (?1, ?2)

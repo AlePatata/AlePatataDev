@@ -6,7 +6,7 @@ import { PixelBoard, type Cell } from '../../components/PixelBoard';
 import { BOARD, PALETTE, type BoardState } from '../../shared/pizarra';
 import { CumpleError, cumpleApi, startPolling } from './api';
 
-// Pizarra de pixeles del cumple: un cuadrito por minuto (plan/18-pizarra.md)
+// Pizarra de pixeles del cumple: un cuadrito cada 20 segundos (plan/18-pizarra.md)
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
 const POLL_MS = 4000;
@@ -91,7 +91,7 @@ export function PizarraActivity() {
       <div className="text-center">
         <h3 className="text-lg font-semibold text-ink">Pizarra</h3>
         <p className="text-[11px] leading-snug text-ink-faint">
-          Entre todos, un cuadrito por persona cada minuto: elige un color, toca una casilla y dale a Pintar.
+          Entre todos, un cuadrito por persona cada {BOARD.cooldownMs / 1000} segundos: elige un color, toca una casilla y dale a Pintar.
         </p>
       </div>
 

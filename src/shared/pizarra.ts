@@ -4,7 +4,7 @@ export const BOARD = {
   width: 32,
   height: 32,
   /** Cada navegador puede pintar un cuadrito cada este tiempo. */
-  cooldownMs: 60_000,
+  cooldownMs: 20_000,
 } as const;
 
 /** Casilla sin pintar en `BoardState.cells`. */
