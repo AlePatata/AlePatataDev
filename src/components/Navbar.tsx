@@ -11,6 +11,8 @@ const navLinks = [
   { href: '/#proyectos', label: 'Proyectos' },
   { href: '/#curriculum', label: 'Curriculum' },
   { href: '/hobbies', label: 'Hobbies' },
+  // Las wishlists navideñas de la familia (con contraseña, plan/16-navidad.md)
+  { href: '/navidad', label: 'crismas' },
 ];
 
 export function Navbar() {
