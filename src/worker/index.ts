@@ -4,6 +4,7 @@ import { cats, publicCats } from './cats';
 import { categories, rules } from './categories';
 import { settings, summary, trends } from './dashboard';
 import { hobbiesAdmin, publicHobbies } from './hobbies';
+import { publicNavidad } from './navidad';
 import { statements } from './statements';
 import { runSync } from './sync';
 import { transactions } from './transactions';
@@ -22,6 +23,8 @@ app.get('/health', async (c) => {
 app.route('/public/hobbies', publicHobbies);
 // Cómo se ve cada gatito, también público: salen en el portafolio (Access tiene un Bypass para /api/public/*)
 app.route('/public/cats', publicCats);
+// Wishlists navideñas: públicas para Access, pero con la contraseña de la familia (plan/16-navidad.md)
+app.route('/public/navidad', publicNavidad);
 
 app.use('*', requireAuth);
 

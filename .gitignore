@@ -32,3 +32,6 @@ samples/
 
 # Pantallazos y logs del MCP de Playwright
 .playwright-mcp/
+
+# Datos privados que se cargan a D1 a mano (ver plan/16-navidad.md)
+private/

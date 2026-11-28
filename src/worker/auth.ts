@@ -18,6 +18,8 @@ export interface Secrets {
   ANTHROPIC_API_KEY?: string;
   /** Opcional: token de GitHub de solo lectura, para no depender del límite por IP. Ver plan/13-hobbies.md. */
   GITHUB_TOKEN?: string;
+  /** Contraseña de /navidad, compartida con la familia. Ver plan/16-navidad.md. */
+  FAMILY_PASSWORD?: string;
 }
 
 export type AppEnv = {
