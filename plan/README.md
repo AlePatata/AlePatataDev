@@ -47,6 +47,7 @@ comparto con mi pololo.
 | [14-gatitos-imagenes.md](14-gatitos-imagenes.md) | Gatitos con imágenes propias y animadas, configurables desde Ajustes |
 | [15-categorias-claude.md](15-categorias-claude.md) | Categorizar con Claude los gastos que las reglas no reconocen |
 | [16-navidad.md](16-navidad.md) | Página pública con contraseña para las wishlists navideñas de la familia |
+| [17-cumple.md](17-cumple.md) | Cuenta regresiva pública del cumple y nube de palabras en vivo para los invitados |
 
 ## Estado
 

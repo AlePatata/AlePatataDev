@@ -112,6 +112,14 @@ portfolio navbar) with the family's Christmas wishlists. It is not behind Access
 it can add, edit and delete people and gifts. Input is checked by the pure, tested `navidadLogic.ts`.
 The family's names live only in D1 (`christmas_lists`, `christmas_items`), never in the repo.
 
+**Cumple** (see `plan/17-cumple.md`): `/cum` is a public page (linked as "cum" in the portfolio
+navbar, no password) with a countdown to `BIRTHDAY` in `src/shared/cumple.ts` and guest activities. The
+first is a Menti-style word cloud: the owner manages questions in Ajustes → Cum (`/api/cumple`, only one
+`active` at a time, open/close, delete a word, reset); guests post up to 3 words per question to
+`/api/public/cumple/answers`, identified by a random browser id in `X-Cumple-Voter` and rate-limited per IP
+by the `CUMPLE_ANSWER_LIMIT` binding. Words are grouped by `wordKey` (pure, tested `cumpleLogic.ts`). The
+page polls every 4 s; the cloud is hand-written in `src/components/WordCloud.tsx`.
+
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,
 rage clicks, idle, returning to the tab) live in `src/cats/Cats.tsx`, mounted once in `App.tsx`. Detectors

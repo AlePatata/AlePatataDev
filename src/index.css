@@ -74,6 +74,34 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-4px); }
   }
+
+  /* Nube de palabras de /cum: va sobre un cielo azul (igual en los dos temas) con los colores del
+     arcoíris del gato. El morado es más claro que el original (#6633ff) para que se lea sobre el azul;
+     todos pasan 3:1 (texto grande) contra --color-space. */
+  --color-space: #0a3568;
+  --color-star: #ffffff;
+  --color-rainbow-1: #ff0000;
+  --color-rainbow-2: #ff9900;
+  --color-rainbow-3: #ffff00;
+  --color-rainbow-4: #33ff00;
+  --color-rainbow-5: #0099ff;
+  --color-rainbow-6: #8f66ff;
+  --color-rainbow-7: #ff99ff;
+  --animate-twinkle: twinkle 2.6s steps(2, jump-none) infinite;
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  --animate-word-bob: word-bob 3.2s ease-in-out infinite;
+  --animate-rainbow-fly: rainbow-fly 9s linear infinite;
+  @keyframes word-bob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -3px; }
+  }
+  @keyframes rainbow-fly {
+    from { left: 0; transform: translateX(-100%); }
+    to { left: 100%; transform: none; }
+  }
 }
 
 /* Claro: rosado (el de siempre) */
