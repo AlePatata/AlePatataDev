@@ -50,6 +50,7 @@ comparto con mi pololo.
 | [16-navidad.md](16-navidad.md) | Página pública con contraseña para las wishlists navideñas de la familia |
 | [17-cumple.md](17-cumple.md) | Cuenta regresiva pública del cumple y nube de palabras en vivo para los invitados |
 | [18-pizarra.md](18-pizarra.md) | Pizarra de pixeles para el cumple: un cuadrito por minuto, paleta fija y relojito |
+| [19-wordle.md](19-wordle.md) | Wordle diario del cumple: palabra por día desde Ajustes y ranking por hora |
 
 ## Estado
 
