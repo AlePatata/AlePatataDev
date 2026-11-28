@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import { CUMPLE_LIMITS, type CloudWord, type CumpleQuestion, type CumpleQuestionInput, type CumpleState } from '../shared/cumple';
 import type { AppEnv } from './auth';
 import { validateQuestion, validateWord, voterId } from './cumpleLogic';
+import { BOARD, type BoardState, type PixelInput } from '../shared/pizarra';
+import { encodeBoard, validatePixel, waitFor } from './pizarraLogic';
 
 /** Nube de palabras del cumple (plan/17-cumple.md): pública para los invitados, la manejo desde Ajustes. */
 
@@ -77,6 +79,54 @@ publicCumple.post('/answers', async (c) => {
     .bind(parsed.questionId, voter, parsed.word, parsed.key)
     .run();
   return c.json<CumpleState>(await publicState(db, voter), 201);
+});
+
+/** La pizarra de pixeles (plan/18-pizarra.md) y cuánto le falta a este navegador para pintar. */
+async function boardState(db: D1Database, voter: string | null, now: number): Promise<BoardState> {
+  const [pixels, painter] = await Promise.all([
+    db.prepare('SELECT x, y, color FROM cumple_pixels').all<PixelInput>(),
+    voter ? db.prepare('SELECT last_at FROM cumple_painters WHERE voter = ?').bind(voter).first<{ last_at: number }>() : null,
+  ]);
+  return { cells: encodeBoard(pixels.results), waitMs: waitFor(painter?.last_at, now) };
+}
+
+publicCumple.get('/board', async (c) =>
+  c.json<BoardState>(await boardState(c.env.DB, voterId(c.req.header('X-Cumple-Voter')), Date.now())),
+);
+
+publicCumple.post('/pixels', async (c) => {
+  const voter = voterId(c.req.header('X-Cumple-Voter'));
+  if (!voter) return c.json({ error: 'Recarga la página e intenta de nuevo' }, 400);
+  const { success } = await c.env.CUMPLE_PIXEL_LIMIT.limit({ key: c.req.header('CF-Connecting-IP') ?? 'local' });
+  if (!success) return c.json({ error: 'Muchos cuadritos desde esta red, espera un minuto' }, 429);
+
+  const parsed = validatePixel(await c.req.json().catch(() => null));
+  if ('error' in parsed) return c.json({ error: parsed.error }, 400);
+
+  const db = c.env.DB;
+  const now = Date.now();
+  // Solo se actualiza si ya pasó el minuto: dos clics a la vez no pintan dos veces
+  const claimed = await db
+    .prepare(
+      `INSERT INTO cumple_painters (voter, last_at) VALUES (?1, ?2)
+       ON CONFLICT (voter) DO UPDATE SET last_at = excluded.last_at WHERE cumple_painters.last_at <= ?3
+       RETURNING last_at`,
+    )
+    .bind(voter, now, now - BOARD.cooldownMs)
+    .first();
+  if (!claimed) {
+    const state = await boardState(db, voter, now);
+    return c.json({ error: 'Todavía no puedes pintar otro cuadrito', ...state }, 429);
+  }
+
+  await db
+    .prepare(
+      `INSERT INTO cumple_pixels (x, y, color, voter) VALUES (?, ?, ?, ?)
+       ON CONFLICT (x, y) DO UPDATE SET color = excluded.color, voter = excluded.voter, updated_at = datetime('now')`,
+    )
+    .bind(parsed.x, parsed.y, parsed.color, voter)
+    .run();
+  return c.json<BoardState>(await boardState(db, voter, now), 201);
 });
 
 /** Lo de la dueña, detrás de Access. */
@@ -161,5 +211,11 @@ cumpleAdmin.delete('/questions/:id/words/:key', async (c) => {
   const id = idParam(c.req.param('id'));
   if (id === null) return c.json({ error: 'Pregunta inválida' }, 400);
   await c.env.DB.prepare('DELETE FROM cumple_answers WHERE question_id = ? AND word_key = ?').bind(id, c.req.param('key')).run();
+  return c.json({ ok: true });
+});
+
+/** Borra toda la pizarra (los tiempos de espera siguen corriendo). */
+cumpleAdmin.delete('/pixels', async (c) => {
+  await c.env.DB.prepare('DELETE FROM cumple_pixels').run();
   return c.json({ ok: true });
 });
