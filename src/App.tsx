@@ -27,7 +27,7 @@ export function App() {
           }
         />
         <Route
-          path="/cumple"
+          path="/cum"
           element={
             <Suspense fallback={null}>
               <Cumple />
@@ -42,6 +42,8 @@ export function App() {
             </Suspense>
           }
         />
+        {/* El nombre de antes, por si alguien guardó el link */}
+        <Route path="/cumple" element={<Navigate to="/cum" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

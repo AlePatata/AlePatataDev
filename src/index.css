@@ -75,7 +75,7 @@
     50% { transform: translateY(-4px); }
   }
 
-  /* Nube de palabras de /cumple: va sobre un cielo azul (igual en los dos temas) con los colores del
+  /* Nube de palabras de /cum: va sobre un cielo azul (igual en los dos temas) con los colores del
      arcoíris del gato. El morado es más claro que el original (#6633ff) para que se lea sobre el azul;
      todos pasan 3:1 (texto grande) contra --color-space. */
   --color-space: #0a3568;

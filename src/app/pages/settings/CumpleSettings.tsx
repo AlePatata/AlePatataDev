@@ -7,7 +7,7 @@ import { card, errorText, input, primary } from './ui';
 const small =
   'min-h-10 px-3 flex items-center gap-1.5 rounded-full border border-line text-sm text-ink-soft hover:text-accent hover:border-accent';
 
-/** Las preguntas de la nube de palabras de /cumple (plan/17-cumple.md). */
+/** Las preguntas de la nube de palabras de /cum (plan/17-cumple.md). */
 export function CumpleSettings() {
   const [questions, setQuestions] = useState<CumpleQuestion[]>();
   const [prompt, setPrompt] = useState('');
@@ -53,8 +53,8 @@ export function CumpleSettings() {
           <h2 className="text-lg font-semibold text-ink">Nube de palabras</h2>
           <p className="text-sm text-ink-muted">
             La pregunta en pantalla se ve en{' '}
-            <a href="/cumple" className="underline decoration-mark hover:text-accent">
-              /cumple
+            <a href="/cum" className="underline decoration-mark hover:text-accent">
+              /cum
             </a>
             . Cada invitado puede mandar hasta {CUMPLE_LIMITS.maxWordsPerVoter} palabras.
           </p>

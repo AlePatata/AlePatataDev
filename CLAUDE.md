@@ -112,9 +112,9 @@ portfolio navbar) with the family's Christmas wishlists. It is not behind Access
 it can add, edit and delete people and gifts. Input is checked by the pure, tested `navidadLogic.ts`.
 The family's names live only in D1 (`christmas_lists`, `christmas_items`), never in the repo.
 
-**Cumple** (see `plan/17-cumple.md`): `/cumple` is a public page (linked as "cumple" in the portfolio
+**Cumple** (see `plan/17-cumple.md`): `/cum` is a public page (linked as "cum" in the portfolio
 navbar, no password) with a countdown to `BIRTHDAY` in `src/shared/cumple.ts` and guest activities. The
-first is a Menti-style word cloud: the owner manages questions in Ajustes → Cumple (`/api/cumple`, only one
+first is a Menti-style word cloud: the owner manages questions in Ajustes → Cum (`/api/cumple`, only one
 `active` at a time, open/close, delete a word, reset); guests post up to 3 words per question to
 `/api/public/cumple/answers`, identified by a random browser id in `X-Cumple-Voter` and rate-limited per IP
 by the `CUMPLE_ANSWER_LIMIT` binding. Words are grouped by `wordKey` (pure, tested `cumpleLogic.ts`). The

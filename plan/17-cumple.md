@@ -4,7 +4,7 @@ Planificada el 2026-11-28. Se trabaja en la rama `cumple`.
 
 ## Qué es
 
-Una página pública, `/cumple` (sin contraseña, link "cumple" en el menú del portafolio), con una
+Una página pública, `/cum` (sin contraseña, link "cum" en el menú del portafolio; `/cumple` redirige ahí), con una
 cuenta regresiva hasta mi cumpleaños y, abajo, actividades para los invitados. La primera es una
 **nube de palabras al estilo Menti**: yo hago una pregunta, cada invitado escribe hasta 3 palabras
 desde su celular y la nube crece en vivo (las más repetidas, más grandes).
@@ -13,7 +13,7 @@ desde su celular y la nube crece en vivo (las más repetidas, más grandes).
 
 - **La fecha va en el código** (`BIRTHDAY` en `src/shared/cumple.ts`), en hora de Chile. Por ahora es
   un placeholder: cambiarla antes de compartir el link.
-- **Las preguntas las manejo yo** desde Ajustes → Cumple (solo dueña, detrás de Access): crear, editar,
+- **Las preguntas las manejo yo** desde Ajustes → Cum (solo dueña, detrás de Access): crear, editar,
   mostrar una (solo una está "en pantalla" a la vez, como al presentar en Menti), abrir/cerrar las
   respuestas, borrar una palabra (moderación: cualquiera puede escribir) y reiniciar.
 - **Los invitados no tienen cuenta.** Cada navegador genera un id al azar (`localStorage`) que manda en
@@ -57,8 +57,8 @@ cumple_answers   (id, question_id, voter, word, word_key, created_at)
 
 1. [x] Plan.
 2. [x] Migración `0010_cumple.sql`, lógica pura (con tests) y API.
-3. [x] Página `/cumple` (cuenta regresiva + nube) y link en el portafolio.
-4. [x] Ajustes → Cumple.
+3. [x] Página `/cum` (cuenta regresiva + nube) y link en el portafolio.
+4. [x] Ajustes → Cum.
 5. [x] Nube más desordenada y con los colores del gato arcoíris: va sobre un cielo azul con estrellitas de
    pixel art (igual en los dos temas, colores fijos `space`, `star`, `rainbow-1…7` en `index.css`; el morado
    se aclaró para que se lea). Cada palabra tiene giro, salto y espacio fijos sacados de un hash de su

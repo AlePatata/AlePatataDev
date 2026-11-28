@@ -10,7 +10,7 @@ const TABS = [
   { path: '', label: 'Plata', page: MoneySettings },
   { path: 'gatitos', label: 'Gatitos', page: CatsSettings },
   { path: 'hobbies', label: 'Hobbies', page: HobbySettings },
-  { path: 'cumple', label: 'Cumple', page: CumpleSettings },
+  { path: 'cum', label: 'Cum', page: CumpleSettings },
 ];
 
 export function SettingsPage() {

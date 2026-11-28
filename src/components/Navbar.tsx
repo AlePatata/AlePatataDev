@@ -14,7 +14,7 @@ const navLinks = [
   // Las wishlists navideñas de la familia (con contraseña, plan/16-navidad.md)
   { href: '/navidad', label: 'crismas' },
   // Cuenta regresiva del cumple, abierta para todos (plan/17-cumple.md)
-  { href: '/cumple', label: 'cumple' },
+  { href: '/cum', label: 'cum' },
 ];
 
 export function Navbar() {
