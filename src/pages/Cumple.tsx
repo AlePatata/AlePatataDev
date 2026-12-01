@@ -40,9 +40,9 @@ export default function Cumple() {
           <h2 id="actividades" className="text-xl font-bold text-ink">
             Actividades
           </h2>
+          <WordleActivity />
           <WordCloudActivity />
           <PizarraActivity />
-          <WordleActivity />
         </section>
       </div>
     </Layout>
