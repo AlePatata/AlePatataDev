@@ -303,7 +303,7 @@ function Solved({ state, onState }: { state: WordleState; onState: (s: WordleSta
   return (
     <div className="text-center space-y-3">
       <p className="text-ink">
-        🎉 ¡Lo resolviste en {tries} {tries === 1 ? 'intento' : 'intentos'}!
+        🎉 Wena te salió en {tries} {tries === 4 ? 'safdasljkdfh' : 'c:'}!
         {state.myRank && (
           <>
             {' '}
