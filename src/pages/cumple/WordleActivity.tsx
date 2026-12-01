@@ -11,9 +11,9 @@ const POLL_MS = 8000;
 
 // Clases completas para que Tailwind las genere
 const TILE: Record<Mark, string> = {
-  hit: 'bg-wordle-hit border-wordle-hit text-wordle-ink',
-  near: 'bg-wordle-near border-wordle-near text-wordle-ink',
-  miss: 'bg-wordle-miss border-wordle-miss text-wordle-ink',
+  hit: 'bg-cum-hit border-cum-hit text-cum-ink',
+  near: 'bg-cum-near border-cum-near text-cum-ink',
+  miss: 'bg-cum-miss border-cum-miss text-cum-ink',
 };
 const MARK_NAME: Record<Mark, string> = { hit: 'en su lugar', near: 'en otro lugar', miss: 'no está' };
 const RANK: Record<Mark, number> = { miss: 1, near: 2, hit: 3 };
@@ -200,7 +200,7 @@ export function WordleActivity() {
             {Array.from({ length: state.length }, (_, j) => {
               const mark = row.marks?.[j];
               const ch = row.letters[j];
-              const dot = mark === 'near' && <span className="absolute bottom-1 size-1.5 rounded-full bg-wordle-ink/70" />;
+              const dot = mark === 'near' && <span className="absolute bottom-1 size-1.5 rounded-full bg-cum-ink/80" />;
               const flipping = mark && reveal?.row === i && !reveal.hop;
               const hopping = reveal?.row === i && reveal.hop;
               return (
