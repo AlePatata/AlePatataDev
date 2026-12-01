@@ -17,6 +17,16 @@ const TILE: Record<Mark, string> = {
 };
 const MARK_NAME: Record<Mark, string> = { hit: 'en su lugar', near: 'en otro lugar', miss: 'no está' };
 const RANK: Record<Mark, number> = { miss: 1, near: 2, hit: 3 };
+const FACE =
+  'absolute inset-0 grid place-items-center rounded-lg border-2 text-xl sm:text-2xl font-extrabold [backface-visibility:hidden]';
+
+// Al enviar, las casillas se dan vuelta una tras otra (como en el original) y, si acertó, la fila salta
+const FLIP_MS = 500;
+const FLIP_STAGGER_MS = 250;
+const HOP_MS = 400;
+const HOP_STAGGER_MS = 100;
+const lastDelay = (stagger: number, n: number) => stagger * (n - 1);
+type Reveal = { row: number; hop: boolean };
 
 const KEYS = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
 
@@ -30,7 +40,12 @@ export function WordleActivity() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
   const [shake, setShake] = useState(false);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const date = useRef<string>(undefined);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
 
   function apply(s: WordleState) {
     // Si cambió el día, se empieza de cero
@@ -76,8 +91,18 @@ export function WordleActivity() {
       const next = await cumpleApi<WordleState>('/wordle/guesses', { guess: typed });
       apply(next);
       setTyped('');
-      if (next.solved) feel('enamorado', { message: '¡Lo adivinaste!', cooldownMs: 0 });
-      else if (next.answer) feel('triste', { message: `Era ${next.answer}…`, cooldownMs: 0 });
+      const done = () => {
+        setReveal(null);
+        if (next.solved) feel('enamorado', { message: '¡Lo adivinaste!', cooldownMs: 0 });
+        else if (next.answer) feel('triste', { message: `Era ${next.answer}…`, cooldownMs: 0 });
+      };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+      const row = next.guesses.length - 1;
+      const flipMs = lastDelay(FLIP_STAGGER_MS, next.length) + FLIP_MS;
+      setReveal({ row, hop: false });
+      if (!next.solved) return later(flipMs, done);
+      later(flipMs, () => setReveal({ row, hop: true }));
+      later(flipMs + lastDelay(HOP_STAGGER_MS, next.length) + HOP_MS, done);
     } catch (e) {
       fail(e instanceof Error ? e.message : String(e));
       if (e instanceof CumpleError && e.data && 'guesses' in e.data) apply(e.data as unknown as WordleState);
@@ -87,7 +112,7 @@ export function WordleActivity() {
   }
 
   function press(key: string) {
-    if (!state || !playing) return;
+    if (!state || !playing || reveal) return;
     setError(undefined);
     if (key === 'ENTER') submit();
     else if (key === 'BACK') setTyped((t) => [...t].slice(0, -1).join(''));
@@ -132,12 +157,14 @@ export function WordleActivity() {
 
   // El mejor color que ya tuvo cada letra, para el teclado
   const keyMarks = new Map<string, Mark>();
-  for (const g of state.guesses) {
+  state.guesses.forEach((g, row) => {
+    // La fila que se está dando vuelta todavía no pinta el teclado
+    if (reveal && !reveal.hop && row === reveal.row) return;
     [...g.guess].forEach((ch, i) => {
       const prev = keyMarks.get(ch);
       if (!prev || RANK[g.marks[i]] > RANK[prev]) keyMarks.set(ch, g.marks[i]);
     });
-  }
+  });
 
   const rows = Array.from({ length: state.maxTries }, (_, i) => {
     const g = state.guesses[i];
@@ -173,16 +200,33 @@ export function WordleActivity() {
             {Array.from({ length: state.length }, (_, j) => {
               const mark = row.marks?.[j];
               const ch = row.letters[j];
+              const dot = mark === 'near' && <span className="absolute bottom-1 size-1.5 rounded-full bg-wordle-ink/70" />;
+              const flipping = mark && reveal?.row === i && !reveal.hop;
+              const hopping = reveal?.row === i && reveal.hop;
               return (
                 <span
                   key={j}
                   aria-hidden="true"
-                  className={`relative size-11 sm:size-12 grid place-items-center rounded-lg border-2 text-xl sm:text-2xl font-extrabold ${
-                    mark ? TILE[mark] : ch ? 'border-ink-faint text-ink' : 'border-line-soft'
-                  }`}
+                  className={`relative size-11 sm:size-12 [perspective:600px] ${hopping ? 'motion-safe:animate-tile-hop' : ''}`}
+                  style={hopping ? { animationDelay: `${j * HOP_STAGGER_MS}ms` } : undefined}
                 >
-                  {ch}
-                  {mark === 'near' && <span className="absolute bottom-1 size-1.5 rounded-full bg-wordle-ink/70" />}
+                  {flipping ? (
+                    <span
+                      className="absolute inset-0 [transform-style:preserve-3d] animate-tile-flip"
+                      style={{ animationDelay: `${j * FLIP_STAGGER_MS}ms` }}
+                    >
+                      <span className={`${FACE} border-ink-faint text-ink`}>{ch}</span>
+                      <span className={`${FACE} ${TILE[mark]} [transform:rotateX(180deg)]`}>
+                        {ch}
+                        {dot}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className={`${FACE} ${mark ? TILE[mark] : ch ? 'border-ink-faint text-ink' : 'border-line-soft'}`}>
+                      {ch}
+                      {dot}
+                    </span>
+                  )}
                 </span>
               );
             })}
@@ -192,7 +236,7 @@ export function WordleActivity() {
 
       {error && <p className="text-sm text-danger bg-danger-soft rounded-lg px-3 py-2 text-center max-w-sm mx-auto">{error}</p>}
 
-      {playing ? (
+      {playing || reveal ? (
         // Las teclas no se quedan con el foco al tocarlas, así el Enter del teclado físico sigue enviando
         <div className="space-y-1.5 max-w-lg mx-auto select-none" aria-label="Teclado" onMouseDown={(e) => e.preventDefault()}>
           {KEYS.map((row, r) => (

@@ -36,6 +36,9 @@ cuentas, solo el id al azar del navegador que ya usan la nube y la pizarra.
   (por si alguien pone un nombre feo).
 - **Teclado en pantalla** en español (QWERTY con Ñ), con los colores de lo que ya se probó, y también
   funciona el teclado físico.
+- **Animación al enviar**, como el original: las casillas se dan vuelta una tras otra y muestran su color;
+  el teclado y el mensaje final esperan a que terminen, y si acertó la fila salta. Con "reducir
+  movimiento" se muestran los colores de una.
 
 ## Diccionario (agregado el 2026-11-28)
 

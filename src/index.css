@@ -103,6 +103,19 @@
     from { left: 0; transform: translateX(-100%); }
     to { left: 100%; transform: none; }
   }
+
+  /* Wordle de /cum: cada casilla se da vuelta y muestra su color; al acertar, la fila salta */
+  --animate-tile-flip: tile-flip 500ms ease-in-out both;
+  --animate-tile-hop: tile-hop 400ms ease-out both;
+  @keyframes tile-flip {
+    from { transform: rotateX(0deg); }
+    to { transform: rotateX(180deg); }
+  }
+  @keyframes tile-hop {
+    0%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-30%); }
+    70% { transform: translateY(5%); }
+  }
 }
 
 /* Claro: rosado (el de siempre) */
