@@ -47,6 +47,14 @@ describe('validateGuess', () => {
     expect(validateGuess({ guess: 'gatós' }, 'TORTA', isWord)).toEqual({ guess: 'GATOS' });
   });
 
+  it('las tildes no importan: "arbol" y "árbol" son lo mismo', () => {
+    const answer = validateWordle({ date: '2026-12-20', word: 'Árbol' });
+    expect(answer).toEqual({ date: '2026-12-20', word: 'ARBOL' });
+    for (const guess of ['arbol', 'árbol', 'ÁRBOL']) {
+      expect(validateGuess({ guess }, 'ARBOL', isWord), guess).toEqual({ guess: 'ARBOL' });
+    }
+  });
+
   it('rechaza palabras que no existen', () => {
     expect(validateGuess({ guess: 'torxa' }, 'TORTA', isWord)).toEqual({ error: 'TORXA no está en el diccionario' });
   });
