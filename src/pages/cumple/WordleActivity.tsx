@@ -178,8 +178,8 @@ export function WordleActivity() {
       <div className="text-center">
         <h3 className="text-lg font-semibold text-ink">Wordle del día</h3>
         <p className="text-[11px] leading-snug text-ink-faint">
-          Adivina la palabra de {state.length} letras en {state.maxTries} intentos. Verde: está en su lugar; amarilla (con
-          puntito): está en otro lugar. Los primeros en resolverlo salen en el ranking.
+          Adivina la palabra de {state.length} letras en {state.maxTries} intentos. Verde: está en su lugar; amarilla: está en
+          otro lugar. Los primeros en resolverlo salen en el ranking.
         </p>
       </div>
 
@@ -200,7 +200,6 @@ export function WordleActivity() {
             {Array.from({ length: state.length }, (_, j) => {
               const mark = row.marks?.[j];
               const ch = row.letters[j];
-              const dot = mark === 'near' && <span className="absolute bottom-1 size-1.5 rounded-full bg-cum-ink/80" />;
               const flipping = mark && reveal?.row === i && !reveal.hop;
               const hopping = reveal?.row === i && reveal.hop;
               return (
@@ -218,13 +217,11 @@ export function WordleActivity() {
                       <span className={`${FACE} border-ink-faint text-ink`}>{ch}</span>
                       <span className={`${FACE} ${TILE[mark]} [transform:rotateX(180deg)]`}>
                         {ch}
-                        {dot}
                       </span>
                     </span>
                   ) : (
                     <span className={`${FACE} ${mark ? TILE[mark] : ch ? 'border-ink-faint text-ink' : 'border-line-soft'}`}>
                       {ch}
-                      {dot}
                     </span>
                   )}
                 </span>
