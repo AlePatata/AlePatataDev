@@ -135,7 +135,8 @@ The third is a daily Wordle (see `plan/19-wordle.md`, `src/worker/cumpleWordle.t
 until the guest runs out of tries. Guesses are checked and counted (max 6) on the server per browser id, so
 the leaderboard (first solvers of the day, by server time, with an optional name) can't be brute-forced;
 scoring is the pure, tested `cumpleWordleLogic.ts`. Guesses must be real words: `src/worker/data/palabras.txt`
-(~88k normalized 4–7 letter words, MIT, regenerate with `scripts/palabras.mjs`) is bundled only into the Worker;
+(~4.9k normalized 5-letter words: a MIT dictionary filtered by subtitle frequency, CC BY-SA 4.0;
+regenerate with `scripts/palabras.mjs`; accents are ignored, so ARBOL = ÁRBOL) is bundled only into the Worker;
 the day's word is always accepted even if it isn't in the list.
 
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can

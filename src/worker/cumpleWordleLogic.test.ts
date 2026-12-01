@@ -66,11 +66,12 @@ describe('validateGuess', () => {
 
 describe('validateWordle', () => {
   it('normaliza la palabra', () => {
-    expect(validateWordle({ date: '2026-12-20', word: 'Pastel' })).toEqual({ date: '2026-12-20', word: 'PASTEL' });
+    expect(validateWordle({ date: '2026-12-20', word: 'Árbol' })).toEqual({ date: '2026-12-20', word: 'ARBOL' });
   });
 
-  it('rechaza largos fuera de 4 a 7', () => {
+  it('rechaza lo que no tiene 5 letras', () => {
     expect(validateWordle({ date: '2026-12-20', word: 'sol' })).toHaveProperty('error');
+    expect(validateWordle({ date: '2026-12-20', word: 'pastel' })).toHaveProperty('error');
     expect(validateWordle({ date: '2026-12-20', word: 'cumpleaños' })).toHaveProperty('error');
   });
 

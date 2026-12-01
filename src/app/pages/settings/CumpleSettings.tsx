@@ -266,7 +266,7 @@ function WordleSettings() {
       <div>
         <h2 className="text-lg font-semibold text-ink">Wordle del día</h2>
         <p className="text-sm text-ink-muted">
-          Una palabra por día ({WORDLE.minLength} a {WORDLE.maxLength} letras, se guarda sin tildes). Cambia a medianoche,
+          Una palabra por día ({WORDLE.length} letras, se guarda sin tildes). Cambia a medianoche,
           hora de Chile. Los invitados no la pueden ver hasta que pierden. Sus intentos tienen que ser palabras del
           diccionario; la del día siempre vale, aunque no esté en él.
         </p>
@@ -284,7 +284,7 @@ function WordleSettings() {
         <input
           value={word}
           onChange={(e) => setWord(e.target.value)}
-          maxLength={WORDLE.maxLength}
+          maxLength={WORDLE.length}
           placeholder="TORTA"
           aria-label="Palabra"
           autoCapitalize="characters"

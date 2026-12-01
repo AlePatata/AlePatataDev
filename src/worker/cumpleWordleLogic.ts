@@ -53,10 +53,7 @@ export function validateWordle(body: unknown): { date: string; word: string } | 
   if (typeof word !== 'string') return { error: 'Falta la palabra' };
   const w = normalizeWordle(word);
   if (!isWordleWord(w)) return { error: 'Solo letras (A–Z y Ñ), sin espacios' };
-  const n = [...w].length;
-  if (n < WORDLE.minLength || n > WORDLE.maxLength) {
-    return { error: `Entre ${WORDLE.minLength} y ${WORDLE.maxLength} letras` };
-  }
+  if ([...w].length !== WORDLE.length) return { error: `Tiene que tener ${WORDLE.length} letras` };
   return { date, word: w };
 }
 

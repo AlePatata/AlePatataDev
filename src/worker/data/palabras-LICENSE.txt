@@ -1,6 +1,14 @@
-Lista de palabras derivada del paquete npm "an-array-of-spanish-words" 2.0.0
-(https://www.npmjs.com/package/an-array-of-spanish-words), filtrada y normalizada con
-scripts/palabras.mjs. Su licencia:
+Lista de palabras de 5 letras generada con scripts/palabras.mjs a partir de dos fuentes:
+
+1. El paquete npm "an-array-of-spanish-words" 2.0.0
+   (https://www.npmjs.com/package/an-array-of-spanish-words), del que salen las palabras.
+2. La lista de frecuencias del español de FrequencyWords, de Hermit Dave
+   (https://github.com/hermitdave/FrequencyWords, contenido bajo CC BY-SA 4.0,
+   https://creativecommons.org/licenses/by-sa/4.0/), basada en subtítulos de OpenSubtitles.
+   Se usa para quedarse solo con las palabras que aparecen al menos 20 veces.
+
+Como incluye un filtro hecho con contenido CC BY-SA 4.0, palabras.txt se comparte también bajo
+CC BY-SA 4.0. Licencia del paquete npm:
 
 (The MIT License)
 

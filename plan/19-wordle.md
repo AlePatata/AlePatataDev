@@ -17,7 +17,8 @@ cuentas, solo el id al azar del navegador que ya usan la nube y la pizarra.
 - **La palabra nunca llega al navegador** (salvo al perder): `GET` solo dice el largo. Cada intento se
   manda al servidor (`POST .../wordle/guesses`), que responde los colores. Así no se puede leer en el
   código de la página.
-- **Palabras de 4 a 7 letras**, A–Z y Ñ. Se normalizan: mayúsculas y sin tildes (la Ñ se conserva).
+- **Palabras de 5 letras**, como el original; A–Z y Ñ. Se normalizan: mayúsculas y sin tildes (la Ñ se
+  conserva). Las tildes no se escriben ni cuentan: "ARBOL" vale por "ÁRBOL".
   Los intentos tienen que ser **palabras válidas**, como en Wordle (ver "Diccionario" abajo).
 - **6 intentos, contados en el servidor**: se guardan los intentos de cada id por día
   (`cumple_wordle_guesses`). El insert solo pasa si van menos de 6 y no lo ha resuelto, así que no se
@@ -47,13 +48,17 @@ que no es palabra se rechaza **sin gastar el intento**. Opciones que se revisaro
 - **Listas de los clones en español del Wordle** (p. ej. el de danielfrg): no tienen una lista publicada
   fácil de reusar ni licencia clara.
 - **Paquete npm `an-array-of-spanish-words`** (MIT, ~636 mil palabras con plurales y conjugaciones):
-  normalizado igual que el juego (mayúsculas, sin tildes, con Ñ) quedan 88 mil palabras de 4 a 7 letras
-  (10.836 de 5), ~650 KB sin comprimir y ~195 KB comprimido. **Es la elegida.**
+  normalizado igual que el juego (mayúsculas, sin tildes, con Ñ) quedan 10.553 de 5 letras, pero muchas
+  no las usa nadie ("GIBAO", "MEAJA", "GUAPE").
+- **Ese paquete filtrado por frecuencia** con la lista de [FrequencyWords](https://github.com/hermitdave/FrequencyWords)
+  (subtítulos en español, contenido CC BY-SA 4.0): solo las palabras que aparecen al menos 20 veces.
+  Quedan **4.877** (el Wordle original acepta ~13 mil y tiene ~2.300 respuestas), ~29 KB. Siguen
+  PALTA, PISCO y CHELA; se van GIBAO y MEAJA. **Es la elegida**; por el filtro, la lista queda CC BY-SA 4.0.
 
 Cómo queda:
 
 - La lista va en `src/worker/data/palabras.txt` (una por línea, ordenada), con su licencia al lado, y se
-  genera con `scripts/palabras.mjs` desde el paquete. Solo la usa el Worker: no se descarga en la página.
+  genera con `scripts/palabras.mjs` desde el paquete y la lista de frecuencias. Solo la usa el Worker: no se descarga en la página.
 - `isWordleWord` (puro, con tests) revisa el intento. **La palabra del día siempre vale**, aunque no esté en
   la lista (por si elijo algo chileno como "CACHAI").
 - En Ajustes, una palabra que no está en la lista se puede guardar igual, pero se marca con un aviso.

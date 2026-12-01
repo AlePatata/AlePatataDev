@@ -1,8 +1,8 @@
 // Wordle diario del cumple (plan/19-wordle.md), compartido por la página, Ajustes y el Worker.
 
 export const WORDLE = {
-  minLength: 4,
-  maxLength: 7,
+  /** Como el original: siempre 5 letras. */
+  length: 5,
   maxTries: 6,
   maxName: 20,
   /** Cuántos se muestran en el ranking público. */
