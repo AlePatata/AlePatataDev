@@ -140,9 +140,10 @@ regenerate with `scripts/palabras.mjs`; accents are ignored, so ARBOL = ÁRBOL) 
 `src/worker/data/chilenismos.txt`) is bundled only into the Worker. The day's word must be in that dictionary
 too (otherwise nobody could type it); add missing Chilean words to `chilenismos.txt`.
 The fourth is the karaoke list (see `plan/21-karaoke.md`): the latest songs added to a YouTube playlist
-(`KARAOKE_PLAYLIST_ID` in `src/shared/karaoke.ts`), read by the worker from the YouTube Data API
-(`YOUTUBE_API_KEY` secret) and kept 60 s in the edge cache (Cache API). It never touches D1 nor the live socket:
-the page re-asks every 2 minutes while it is on screen. Parsing and ordering are the pure, tested `karaokeLogic.ts`.
+(`KARAOKE_PLAYLIST_ID` in `src/shared/karaoke.ts`). YouTube (Data API, `YOUTUBE_API_KEY` secret) is only read
+when the owner presses Sincronizar in Ajustes → Cum; the result never touches D1: it is stored in the `CumpleLive`
+object as the `karaoke` live piece and reaches guests over the socket. Parsing and ordering are the pure, tested
+`karaokeLogic.ts`.
 **Live updates, no polling** (see `plan/20-cumple-en-vivo.md`): polling burned D1's free daily reads once, so
 `/cum` and Ajustes → Cum open one WebSocket (`useCumpleLive`) to the `CumpleLive` Durable Object
 (`src/worker/cumpleLive.ts`, binding `CUMPLE_LIVE`, one instance, Hibernation API). It only carries what is the
