@@ -40,7 +40,13 @@ muestra cuánto falta para poder pintar de nuevo y una descripción muy chiquita
 ```sql
 cumple_pixels   (x, y, color, voter, updated_at)   -- PRIMARY KEY (x, y)
 cumple_painters (voter PRIMARY KEY, last_at)       -- last_at en ms
+cumple_board    (id = 1, cells)                    -- la pizarra ya codificada, una sola fila
 ```
+
+`cumple_board` llegó el 2026-12-02: leer todas las casillas en cada polling de 4 s agotó las 5M lecturas
+diarias gratis de D1 y `/cum` entero dio error 500. Ahora el polling lee 1 fila; al pintar se cambia su
+carácter con `substr` en el mismo batch que `cumple_pixels` (que sigue guardando quién pintó qué). Si la
+fila no existe (recién migrada o pizarra borrada), el Worker la arma desde `cumple_pixels`.
 
 ## API
 
