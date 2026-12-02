@@ -48,7 +48,7 @@ export interface WordleState {
 export interface CumpleWordle {
   date: string;
   word: string;
-  /** Está en el diccionario; si no, igual vale como respuesta (p. ej. una palabra chilena). */
+  /** Está en el diccionario. Ajustes ya no deja guardar una que no esté, pero una antigua podría no estarlo. */
   inDictionary: boolean;
   solvers: { id: number; name: string | null; tries: number; solvedAt: number }[];
 }

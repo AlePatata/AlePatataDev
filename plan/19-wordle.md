@@ -62,9 +62,11 @@ Cómo queda:
 
 - La lista va en `src/worker/data/palabras.txt` (una por línea, ordenada), con su licencia al lado, y se
   genera con `scripts/palabras.mjs` desde el paquete y la lista de frecuencias. Solo la usa el Worker: no se descarga en la página.
-- `isWordleWord` (puro, con tests) revisa el intento. **La palabra del día siempre vale**, aunque no esté en
-  la lista (por si elijo algo chileno como "CACHAI").
-- En Ajustes, una palabra que no está en la lista se puede guardar igual, pero se marca con un aviso.
+- Los chilenismos que la lista no trae (CUICO, CUECA, GUATA, ÑATAS…) van a mano en
+  `src/worker/data/chilenismos.txt` (ordenado, sin repetir con la lista general) y se suman al diccionario.
+- **La palabra del día también tiene que estar en el diccionario**, como en el Wordle real: si no, nadie
+  podría escribirla como intento. Ajustes rechaza una que no esté; para usar un chilenismo nuevo, se agrega
+  primero a `chilenismos.txt`. Las palabras antiguas que no estén se marcan con un aviso.
 
 ## Datos
 

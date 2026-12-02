@@ -29,7 +29,7 @@ export const solved = (marks: Mark[]) => marks.length > 0 && marks.every((m) => 
 
 /**
  * Valida un intento contra la palabra del día. Como en Wordle, tiene que ser una palabra que existe
- * (`isWord`, el diccionario); la del día siempre vale aunque no esté en la lista.
+ * (`isWord`, el diccionario).
  */
 export function validateGuess(
   body: unknown,
@@ -42,18 +42,23 @@ export function validateGuess(
   if (!isWordleWord(guess)) return { error: 'Solo letras, sin espacios' };
   const length = [...answer].length;
   if ([...guess].length !== length) return { error: `La palabra tiene ${length} letras` };
-  if (guess !== answer && !isWord(guess)) return { error: `${guess} no está en el diccionario` };
+  if (!isWord(guess)) return { error: `${guess} no está en el diccionario` };
   return { guess };
 }
 
 /** Valida una palabra nueva de Ajustes. */
-export function validateWordle(body: unknown): { date: string; word: string } | { error: string } {
+export function validateWordle(
+  body: unknown,
+  isWord: (word: string) => boolean,
+): { date: string; word: string } | { error: string } {
   const { date, word } = (body ?? {}) as { date?: unknown; word?: unknown };
   if (typeof date !== 'string' || !isDate(date)) return { error: 'Fecha inválida' };
   if (typeof word !== 'string') return { error: 'Falta la palabra' };
   const w = normalizeWordle(word);
   if (!isWordleWord(w)) return { error: 'Solo letras (A–Z y Ñ), sin espacios' };
   if ([...w].length !== WORDLE.length) return { error: `Tiene que tener ${WORDLE.length} letras` };
+  // Si no, nadie podría escribirla como intento
+  if (!isWord(w)) return { error: `${w} no está en el diccionario (si es chilena, agrégala a chilenismos.txt)` };
   return { date, word: w };
 }
 

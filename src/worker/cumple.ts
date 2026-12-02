@@ -3,7 +3,7 @@ import { CUMPLE_LIMITS, type CloudWord, type CumpleQuestion, type CumpleQuestion
 import type { AppEnv } from './auth';
 import { validateQuestion, validateWord, voterId } from './cumpleLogic';
 import { BOARD, type BoardState, type PixelInput } from '../shared/pizarra';
-import { encodeBoard, validatePixel, waitFor } from './pizarraLogic';
+import { cellPatch, encodeBoard, validatePixel, waitFor } from './pizarraLogic';
 
 /** Nube de palabras del cumple (plan/17-cumple.md): pública para los invitados, la manejo desde Ajustes. */
 
@@ -83,11 +83,24 @@ publicCumple.post('/answers', async (c) => {
 
 /** La pizarra de pixeles (plan/18-pizarra.md) y cuánto le falta a este navegador para pintar. */
 async function boardState(db: D1Database, voter: string | null, now: number): Promise<BoardState> {
-  const [pixels, painter] = await Promise.all([
-    db.prepare('SELECT x, y, color FROM cumple_pixels').all<PixelInput>(),
+  const [cells, painter] = await Promise.all([
+    boardCells(db),
     voter ? db.prepare('SELECT last_at FROM cumple_painters WHERE voter = ?').bind(voter).first<{ last_at: number }>() : null,
   ]);
-  return { cells: encodeBoard(pixels.results), waitMs: waitFor(painter?.last_at, now) };
+  return { cells, waitMs: waitFor(painter?.last_at, now) };
+}
+
+/**
+ * La pizarra codificada, de su única fila en `cumple_board` (el polling lee 1 fila, no todas las
+ * casillas). Si no existe (recién migrada o borrada), se arma desde `cumple_pixels` y se guarda.
+ */
+async function boardCells(db: D1Database): Promise<string> {
+  const row = await db.prepare('SELECT cells FROM cumple_board WHERE id = 1').first<{ cells: string }>();
+  if (row) return row.cells;
+  const { results } = await db.prepare('SELECT x, y, color FROM cumple_pixels').all<PixelInput>();
+  const cells = encodeBoard(results);
+  await db.prepare('INSERT OR IGNORE INTO cumple_board (id, cells) VALUES (1, ?)').bind(cells).run();
+  return cells;
 }
 
 publicCumple.get('/board', async (c) =>
@@ -119,13 +132,19 @@ publicCumple.post('/pixels', async (c) => {
     return c.json({ error: 'Todavía no puedes pintar otro cuadrito', ...state }, 429);
   }
 
-  await db
-    .prepare(
-      `INSERT INTO cumple_pixels (x, y, color, voter) VALUES (?, ?, ?, ?)
-       ON CONFLICT (x, y) DO UPDATE SET color = excluded.color, voter = excluded.voter, updated_at = datetime('now')`,
-    )
-    .bind(parsed.x, parsed.y, parsed.color, voter)
-    .run();
+  const { index, char } = cellPatch(parsed);
+  // Si aún no existe la fila de la pizarra, el UPDATE no hace nada y se arma después desde cumple_pixels
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO cumple_pixels (x, y, color, voter) VALUES (?, ?, ?, ?)
+         ON CONFLICT (x, y) DO UPDATE SET color = excluded.color, voter = excluded.voter, updated_at = datetime('now')`,
+      )
+      .bind(parsed.x, parsed.y, parsed.color, voter),
+    db
+      .prepare('UPDATE cumple_board SET cells = substr(cells, 1, ?1) || ?2 || substr(cells, ?1 + 2) WHERE id = 1')
+      .bind(index, char),
+  ]);
   return c.json<BoardState>(await boardState(db, voter, now), 201);
 });
 
@@ -216,6 +235,7 @@ cumpleAdmin.delete('/questions/:id/words/:key', async (c) => {
 
 /** Borra toda la pizarra (los tiempos de espera siguen corriendo). */
 cumpleAdmin.delete('/pixels', async (c) => {
-  await c.env.DB.prepare('DELETE FROM cumple_pixels').run();
+  const db = c.env.DB;
+  await db.batch([db.prepare('DELETE FROM cumple_pixels'), db.prepare('DELETE FROM cumple_board')]);
   return c.json({ ok: true });
 });

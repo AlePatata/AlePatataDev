@@ -267,8 +267,8 @@ function WordleSettings() {
         <h2 className="text-lg font-semibold text-ink">Wordle del día</h2>
         <p className="text-sm text-ink-muted">
           Una palabra por día ({WORDLE.length} letras, se guarda sin tildes). Cambia a medianoche,
-          hora de Chile. Los invitados no la pueden ver hasta que pierden. Sus intentos tienen que ser palabras del
-          diccionario; la del día siempre vale, aunque no esté en él.
+          hora de Chile. Los invitados no la pueden ver hasta que pierden. Tiene que estar en el diccionario,
+          igual que sus intentos; los chilenismos que falten se agregan en chilenismos.txt.
         </p>
       </div>
 
@@ -315,7 +315,7 @@ function WordleSettings() {
                   {!w.inDictionary && (
                     <span
                       className="block text-xs text-warn"
-                      title="Vale igual como palabra del día"
+                      title="Nadie puede escribirla como intento"
                     >
                       No está en el diccionario
                     </span>

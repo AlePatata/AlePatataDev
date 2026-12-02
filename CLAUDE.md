@@ -136,8 +136,9 @@ until the guest runs out of tries. Guesses are checked and counted (max 6) on th
 the leaderboard (first solvers of the day, by server time, with an optional name) can't be brute-forced;
 scoring is the pure, tested `cumpleWordleLogic.ts`. Guesses must be real words: `src/worker/data/palabras.txt`
 (~4.9k normalized 5-letter words: a MIT dictionary filtered by subtitle frequency, CC BY-SA 4.0;
-regenerate with `scripts/palabras.mjs`; accents are ignored, so ARBOL = ÁRBOL) is bundled only into the Worker;
-the day's word is always accepted even if it isn't in the list.
+regenerate with `scripts/palabras.mjs`; accents are ignored, so ARBOL = ÁRBOL) plus hand-picked Chilean words in
+`src/worker/data/chilenismos.txt`) is bundled only into the Worker. The day's word must be in that dictionary
+too (otherwise nobody could type it); add missing Chilean words to `chilenismos.txt`.
 
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,

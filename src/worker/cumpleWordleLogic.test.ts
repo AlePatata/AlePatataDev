@@ -39,16 +39,16 @@ describe('normalizeWordle', () => {
   });
 });
 
-describe('validateGuess', () => {
-  const dict = new Set(['GATOS', 'PERRO']);
-  const isWord = (w: string) => dict.has(w);
+const dict = new Set(['GATOS', 'PERRO', 'ARBOL', 'TORTA']);
+const isWord = (w: string) => dict.has(w);
 
+describe('validateGuess', () => {
   it('acepta una palabra del diccionario del largo correcto', () => {
     expect(validateGuess({ guess: 'gatós' }, 'TORTA', isWord)).toEqual({ guess: 'GATOS' });
   });
 
   it('las tildes no importan: "arbol" y "árbol" son lo mismo', () => {
-    const answer = validateWordle({ date: '2026-12-20', word: 'Árbol' });
+    const answer = validateWordle({ date: '2026-12-20', word: 'Árbol' }, isWord);
     expect(answer).toEqual({ date: '2026-12-20', word: 'ARBOL' });
     for (const guess of ['arbol', 'árbol', 'ÁRBOL']) {
       expect(validateGuess({ guess }, 'ARBOL', isWord), guess).toEqual({ guess: 'ARBOL' });
@@ -59,8 +59,8 @@ describe('validateGuess', () => {
     expect(validateGuess({ guess: 'torxa' }, 'TORTA', isWord)).toEqual({ error: 'TORXA no está en el diccionario' });
   });
 
-  it('la palabra del día siempre vale, aunque no esté en el diccionario', () => {
-    expect(validateGuess({ guess: 'cachai' }, 'CACHAI', isWord)).toEqual({ guess: 'CACHAI' });
+  it('la palabra del día también tiene que estar en el diccionario', () => {
+    expect(validateGuess({ guess: 'torxa' }, 'TORXA', isWord)).toHaveProperty('error');
   });
 
   it('rechaza largos distintos, espacios y símbolos', () => {
@@ -74,18 +74,22 @@ describe('validateGuess', () => {
 
 describe('validateWordle', () => {
   it('normaliza la palabra', () => {
-    expect(validateWordle({ date: '2026-12-20', word: 'Árbol' })).toEqual({ date: '2026-12-20', word: 'ARBOL' });
+    expect(validateWordle({ date: '2026-12-20', word: 'Árbol' }, isWord)).toEqual({ date: '2026-12-20', word: 'ARBOL' });
+  });
+
+  it('rechaza una palabra que no está en el diccionario: nadie podría escribirla', () => {
+    expect(validateWordle({ date: '2026-12-20', word: 'torxa' }, isWord)).toHaveProperty('error');
   });
 
   it('rechaza lo que no tiene 5 letras', () => {
-    expect(validateWordle({ date: '2026-12-20', word: 'sol' })).toHaveProperty('error');
-    expect(validateWordle({ date: '2026-12-20', word: 'pastel' })).toHaveProperty('error');
-    expect(validateWordle({ date: '2026-12-20', word: 'cumpleaños' })).toHaveProperty('error');
+    expect(validateWordle({ date: '2026-12-20', word: 'sol' }, isWord)).toHaveProperty('error');
+    expect(validateWordle({ date: '2026-12-20', word: 'pastel' }, isWord)).toHaveProperty('error');
+    expect(validateWordle({ date: '2026-12-20', word: 'cumpleaños' }, isWord)).toHaveProperty('error');
   });
 
   it('rechaza fechas inválidas', () => {
-    expect(validateWordle({ date: '2026-02-30', word: 'torta' })).toHaveProperty('error');
-    expect(validateWordle({ date: '20-12-2026', word: 'torta' })).toHaveProperty('error');
+    expect(validateWordle({ date: '2026-02-30', word: 'torta' }, isWord)).toHaveProperty('error');
+    expect(validateWordle({ date: '20-12-2026', word: 'torta' }, isWord)).toHaveProperty('error');
   });
 });
 

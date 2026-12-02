@@ -151,13 +151,13 @@ cumpleWordleAdmin.get('/', async (c) => {
 });
 
 cumpleWordleAdmin.post('/', async (c) => {
-  const parsed = validateWordle(await c.req.json().catch(() => null));
+  const parsed = validateWordle(await c.req.json().catch(() => null), inDictionary);
   if ('error' in parsed) return c.json({ error: parsed.error }, 400);
   const { meta } = await c.env.DB.prepare('INSERT OR IGNORE INTO cumple_wordles (date, word) VALUES (?, ?)')
     .bind(parsed.date, parsed.word)
     .run();
   if (!meta.changes) return c.json({ error: 'Ese día ya tiene palabra' }, 409);
-  return c.json({ ok: true, inDictionary: inDictionary(parsed.word) }, 201);
+  return c.json({ ok: true }, 201);
 });
 
 /** Borra la palabra de un día con sus intentos y su ranking. */

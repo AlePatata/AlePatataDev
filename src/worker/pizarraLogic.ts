@@ -23,6 +23,11 @@ export function encodeBoard(pixels: PixelInput[]): string {
   return cells.join('');
 }
 
+/** Dónde va la casilla en `cells` (desde 0) y qué carácter la representa. */
+export function cellPatch({ x, y, color }: PixelInput): { index: number; char: string } {
+  return { index: y * BOARD.width + x, char: color.toString(36) };
+}
+
 /** Cuánto falta para volver a pintar, si pintó por última vez en `lastAt` (ms). */
 export function waitFor(lastAt: number | null | undefined, now: number): number {
   if (lastAt == null) return 0;

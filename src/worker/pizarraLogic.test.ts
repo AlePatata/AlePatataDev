@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD, PALETTE, cellColor } from '../shared/pizarra';
-import { encodeBoard, validatePixel, waitFor } from './pizarraLogic';
+import { cellPatch, encodeBoard, validatePixel, waitFor } from './pizarraLogic';
 
 describe('validatePixel', () => {
   it('acepta una casilla y un color válidos', () => {
@@ -61,5 +61,22 @@ describe('waitFor', () => {
 
   it('no espera más que la espera completa aunque la hora guardada esté en el futuro', () => {
     expect(waitFor(10_000_000, 0)).toBe(BOARD.cooldownMs);
+  });
+});
+
+describe('cellPatch', () => {
+  it('cambia en el texto la misma casilla que encodeBoard', () => {
+    const before = encodeBoard([{ x: 3, y: 2, color: 1 }]);
+    const pixel = { x: 31, y: 5, color: PALETTE.length - 1 };
+    const { index, char } = cellPatch(pixel);
+    // Lo mismo que hace el UPDATE con substr (que cuenta desde 1)
+    const patched = before.slice(0, index) + char + before.slice(index + 1);
+    expect(patched).toBe(encodeBoard([{ x: 3, y: 2, color: 1 }, pixel]));
+    expect(cellColor(patched, 31, 5)).toBe(PALETTE.length - 1);
+  });
+
+  it('funciona en la primera y la última casilla', () => {
+    expect(cellPatch({ x: 0, y: 0, color: 0 }).index).toBe(0);
+    expect(cellPatch({ x: BOARD.width - 1, y: BOARD.height - 1, color: 0 }).index).toBe(BOARD.width * BOARD.height - 1);
   });
 });
