@@ -124,7 +124,7 @@ first is a Menti-style word cloud: the owner manages questions in Ajustes → Cu
 `active` at a time, open/close, delete a word, reset); guests post up to 3 words per question to
 `/api/public/cumple/answers`, identified by a random browser id in `X-Cumple-Voter` and rate-limited per IP
 by the `CUMPLE_ANSWER_LIMIT` binding. Words are grouped by `wordKey` (pure, tested `cumpleLogic.ts`). The
-page polls every 4 s; the cloud is hand-written in `src/components/WordCloud.tsx`.
+cloud is hand-written in `src/components/WordCloud.tsx`.
 The second activity is a 32×32 pixel board (see `plan/18-pizarra.md`): each browser id may paint one
 square every 20 s (`cumple_painters`, claimed with a conditional upsert; `CUMPLE_PIXEL_LIMIT` per IP).
 Colors are a fixed `PALETTE` in `src/shared/pizarra.ts` stored by index, so only append to it. The board
@@ -139,6 +139,14 @@ scoring is the pure, tested `cumpleWordleLogic.ts`. Guesses must be real words: 
 regenerate with `scripts/palabras.mjs`; accents are ignored, so ARBOL = ÁRBOL) plus hand-picked Chilean words in
 `src/worker/data/chilenismos.txt`) is bundled only into the Worker. The day's word must be in that dictionary
 too (otherwise nobody could type it); add missing Chilean words to `chilenismos.txt`.
+**Live updates, no polling** (see `plan/20-cumple-en-vivo.md`): polling burned D1's free daily reads once, so
+`/cum` and Ajustes → Cum open one WebSocket (`useCumpleLive`) to the `CumpleLive` Durable Object
+(`src/worker/cumpleLive.ts`, binding `CUMPLE_LIVE`, one instance, Hibernation API). It only carries what is the
+same for everyone (`LiveShared` in `src/shared/cumpleLive.ts`: cloud, board, Wordle leaderboard); each browser's
+own state still comes over HTTP. D1 stays the source of truth: after any change, a route calls `notifyLive`
+(`src/worker/live.ts`) with the new piece or the kinds to re-read, so **every new route that changes something
+guests see must call it**. Browsers only send `ping` (auto-answered without waking the object); after a few
+failed reconnects they fall back to HTTP every 30 s for the activity on screen. Keep polled queries cheap anyway.
 
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,

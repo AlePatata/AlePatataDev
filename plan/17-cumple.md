@@ -24,7 +24,7 @@ desde su celular y la nube crece en vivo (las más repetidas, más grandes).
 - **Validación pura y testeada** (`cumpleLogic.ts`): palabras de 1 a 25 caracteres, sin saltos de línea;
   se agrupan por una clave normalizada (minúsculas, sin tildes, espacios colapsados), así "Café" y
   "cafe" suman juntas.
-- **En vivo por polling**: la página pide la nube cada 4 s mientras la pestaña está visible. Para una
+- **En vivo por polling** (reemplazado por WebSockets el 2026-12-02, ver [20](20-cumple-en-vivo.md)): la página pide la nube cada 4 s mientras la pestaña está visible. Para una
   fiesta alcanza y no necesita WebSockets ni Durable Objects.
 - La nube es HTML/CSS hecho a mano (sin librería): palabras centradas con tamaño según la raíz de su
   cantidad, las grandes al medio, con los colores del tema (`accent`, `chart-strong`, `ink-soft`).

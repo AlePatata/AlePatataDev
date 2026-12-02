@@ -125,15 +125,17 @@ pizarra, palabra del día, borrar del ranking) hacen lo mismo.
 ## Pasos
 
 1. [x] Plan.
-2. [ ] `src/shared/cumpleLive.ts` y `cumpleLiveLogic.ts` con tests (mensajes, reconexión, medianoche).
-3. [ ] Durable Object `CumpleLive` + ruta `/live` + binding, migración del objeto y límite en
+2. [x] `src/shared/cumpleLive.ts` y `cumpleLiveLogic.ts` con tests (mensajes, reconexión, medianoche).
+3. [x] Durable Object `CumpleLive` + ruta `/live` + binding, migración del objeto y límite en
    `wrangler.jsonc` (`npx wrangler types`).
-4. [ ] Las rutas públicas y de Ajustes avisan al objeto después de cada cambio.
-5. [ ] `useCumpleLive` en `/cum`: las tres actividades dejan el polling y escuchan los pedazos; aviso de
+4. [x] Las rutas públicas y de Ajustes avisan al objeto después de cada cambio.
+5. [x] `useCumpleLive` en `/cum`: las tres actividades dejan el polling y escuchan los pedazos; aviso de
    reconexión; plan B cada 30 s solo para lo que se ve.
-6. [ ] Ajustes → Cum escucha el WebSocket en vez de recargar cada 5 s.
+6. [x] Ajustes → Cum escucha el WebSocket en vez de recargar cada 5 s.
 7. [ ] Probar en local con dos navegadores (y la pantalla bloqueada en un celular con `npm run dev -- --host`).
-8. [ ] Actualizar `CLAUDE.md` (sección Cumple) y [17](17-cumple.md)–[19](19-wordle.md) donde dicen "polling".
+   Hecho con dos clientes WebSocket de Node: foto al conectar, nube y pizarra llegan a ambos, `ping` → `pong`,
+   426 sin upgrade. Falta probarlo en navegadores y celulares de verdad.
+8. [x] Actualizar `CLAUDE.md` (sección Cumple) y [17](17-cumple.md)–[19](19-wordle.md) donde dicen "polling".
 9. [ ] Confirmar que la migración `0013_cumple_board.sql` ya está aplicada en producción (de 2026-12-02).
 10. [ ] Merge y deploy; probar con varios celulares y revisar en Cloudflare requests del Worker, del
     objeto y lecturas de D1 (`npx wrangler d1 insights datita`).

@@ -12,7 +12,7 @@ muestra cuánto falta para poder pintar de nuevo y una descripción muy chiquita
 
 - **Grilla de 32×32** guardada en D1 (`cumple_pixels`, una fila por casilla pintada). Se manda al
   navegador como un texto de 1024 caracteres: un carácter por casilla (`.` vacía, si no el índice del
-  color en base 36). Así el polling cada 4 s pesa ~1 KB.
+  color en base 36). Así cada actualización pesa ~1 KB (ahora llega por WebSocket, ver [20](20-cumple-en-vivo.md)).
 - **Paleta fija** en `src/shared/pizarra.ts`: los colores del gato arcoíris (rojo, naranjo, amarillo,
   verde, azul, morado, rosado del pan, masa, gris, negro, blanco y el azul del cielo) más los 14 acentos
   de Catppuccin Mocha. Son colores de contenido, no del tema: se ven igual en modo claro y oscuro. Se
