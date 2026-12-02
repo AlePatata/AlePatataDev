@@ -37,6 +37,6 @@ o 503 si falta configurar, 502 si YouTube falla.
 ## Pasos
 
 1. [x] Plan.
-2. [ ] Lógica pura con tests, ruta del Worker con caché.
-3. [ ] Actividad en `/cum`.
+2. [x] Lógica pura con tests, ruta del Worker con caché.
+3. [x] Actividad en `/cum`.
 4. [ ] Crear la playlist, poner su id, crear la API key y `npx wrangler secret put YOUTUBE_API_KEY`.
