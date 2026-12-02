@@ -11,10 +11,6 @@ export const KARAOKE = {
   shown: 15,
   /** Páginas de 50 que se leen de YouTube como máximo (500 canciones). */
   maxPages: 10,
-  /** Cuánto se guarda la lista en la caché del Worker. */
-  cacheSeconds: 60,
-  /** Cada cuánto la vuelve a pedir la página mientras se ve. */
-  refreshMs: 120_000,
 } as const;
 
 export const playlistUrl = (id: string) => `https://www.youtube.com/playlist?list=${encodeURIComponent(id)}`;
@@ -36,7 +32,11 @@ export interface KaraokeState {
   songs: KaraokeSong[];
   /** Cuántas canciones visibles tiene la playlist. */
   total: number;
+  /** Cuándo la sincronicé desde Ajustes (ISO); `null` = nunca. */
+  syncedAt: string | null;
 }
+
+export const EMPTY_KARAOKE: KaraokeState = { songs: [], total: 0, syncedAt: null };
 
 /** "recién", "hace 5 min", "hace 2 h", "hace 3 días" desde `addedAt` hasta `now` (ms). */
 export function addedAgo(now: number, addedAt: string): string {

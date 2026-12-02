@@ -5,6 +5,11 @@ const shared: LiveShared = {
   cloud: { question: { id: 1, prompt: '¿Qué me regalo?', open: true }, words: [{ word: 'Gato', key: 'gato', count: 2 }] },
   board: { cells: '..3.' },
   wordle: { date: '2026-12-20', length: 5, leaderboard: [{ name: null, tries: 3, solvedAt: 1 }], solvers: 1 },
+  karaoke: {
+    songs: [{ videoId: 'abc123DEF45', title: 'Canción', channel: 'Artista', addedAt: '2026-12-01T20:00:00Z' }],
+    total: 1,
+    syncedAt: '2026-12-02T20:00:00Z',
+  },
 };
 
 describe('parseLiveMessage', () => {
@@ -27,6 +32,12 @@ describe('parseLiveMessage', () => {
     expect(parseLiveMessage(JSON.stringify({ type: 'update', board: { cells: 'a' }, cloud: { words: 'x' } }))).toEqual({
       board: { cells: 'a' },
     });
+  });
+
+  it('lee el karaoke sin sincronizar y descarta uno mal formado', () => {
+    const empty = { songs: [], total: 0, syncedAt: null };
+    expect(parseLiveMessage(JSON.stringify({ type: 'update', karaoke: empty }))).toEqual({ karaoke: empty });
+    expect(parseLiveMessage(JSON.stringify({ type: 'update', karaoke: { songs: 'x', total: 0, syncedAt: null } }))).toBeNull();
   });
 
   it('rechaza una foto incompleta', () => {

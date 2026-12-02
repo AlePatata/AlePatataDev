@@ -1,7 +1,7 @@
 import { ExternalLink, MicVocal, Music } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { LIVE } from '../../shared/cumpleLive';
 import {
-  KARAOKE,
   KARAOKE_PLAYLIST_ID,
   addedAgo,
   playlistUrl,
@@ -11,30 +11,41 @@ import {
   type KaraokeState,
 } from '../../shared/karaoke';
 import { cumpleApi, startPolling } from './api';
+import { newest, stamp, type Stamped } from './useCumpleLive';
 
-// Lista del karaoke, leída de una playlist de YouTube (plan/21-karaoke.md)
+// Lista del karaoke, sincronizada desde Ajustes con una playlist de YouTube (plan/21-karaoke.md)
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
 
-/** Se pide al abrir y cada 2 minutos mientras esté en pantalla: no pasa por el WebSocket. */
-export function KaraokeActivity({ onScreen }: { onScreen: boolean }) {
-  const [state, setState] = useState<KaraokeState>();
+/** Llega por el WebSocket; solo en el plan B (sin conexión en vivo) se pide por HTTP. */
+export function KaraokeActivity({ live, poll }: { live: Stamped<KaraokeState> | undefined; poll: boolean }) {
+  const [own, setOwn] = useState<Stamped<KaraokeState>>();
   const [error, setError] = useState<string>();
   const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
-    if (!onScreen || !KARAOKE_PLAYLIST_ID) return;
-    return startPolling(() => {
-      setNow(Date.now());
-      cumpleApi<KaraokeState>('/karaoke').then(
-        (s) => {
-          setState(s);
-          setError(undefined);
-        },
-        (e) => setError(e.message),
-      );
-    }, KARAOKE.refreshMs);
-  }, [onScreen]);
+    if (!poll) return;
+    return startPolling(
+      () =>
+        cumpleApi<KaraokeState>('/karaoke').then(
+          (s) => {
+            setOwn(stamp(s));
+            setError(undefined);
+          },
+          (e) => setError(e.message),
+        ),
+      LIVE.fallbackPollMs,
+    );
+  }, [poll]);
+
+  // Para que "hace 5 min" no se quede pegado
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const state = newest(live, own);
+  const ready = !!KARAOKE_PLAYLIST_ID && !!state?.syncedAt;
 
   return (
     <div className={`${card} p-4 sm:p-6 space-y-4`}>
@@ -46,34 +57,30 @@ export function KaraokeActivity({ onScreen }: { onScreen: boolean }) {
         <p className="text-[11px] leading-snug text-ink-faint">Las últimas canciones agregadas a la playlist.</p>
       </div>
 
-      {!KARAOKE_PLAYLIST_ID ? (
+      {!state && !error ? (
+        <p className="text-sm text-ink-muted text-center">Cargando…</p>
+      ) : !ready ? (
         <p className="text-sm text-ink-muted text-center">La playlist todavía no está lista. ¡Vuelve más cerca del día! 🎤</p>
+      ) : state.songs.length ? (
+        <ol className="space-y-2">
+          {state.songs.map((song) => (
+            <Song key={song.videoId} song={song} now={now} />
+          ))}
+        </ol>
       ) : (
-        <>
-          {state ? (
-            state.songs.length ? (
-              <ol className="space-y-2">
-                {state.songs.map((song) => (
-                  <Song key={song.videoId} song={song} now={now} />
-                ))}
-              </ol>
-            ) : (
-              <p className="text-sm text-ink-muted text-center">Todavía no hay canciones. ¡Agrega la primera! 🎶</p>
-            )
-          ) : (
-            !error && <p className="text-sm text-ink-muted text-center">Cargando…</p>
-          )}
-          {error && <p className="text-sm text-danger bg-danger-soft rounded-lg px-3 py-2">{error}</p>}
-          <a
-            href={playlistUrl(KARAOKE_PLAYLIST_ID)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-11 w-full sm:w-auto sm:mx-auto px-4 flex items-center justify-center gap-2 bg-accent text-on-accent rounded-xl font-medium hover:bg-accent-hover"
-          >
-            <ExternalLink size={18} />
-            Abrir la playlist{state && state.total > state.songs.length ? ` (${state.total} canciones)` : ''}
-          </a>
-        </>
+        <p className="text-sm text-ink-muted text-center">Todavía no hay canciones. ¡Agrega la primera! 🎶</p>
+      )}
+      {error && <p className="text-sm text-danger bg-danger-soft rounded-lg px-3 py-2">{error}</p>}
+      {KARAOKE_PLAYLIST_ID && (
+        <a
+          href={playlistUrl(KARAOKE_PLAYLIST_ID)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="h-11 w-full sm:w-auto sm:mx-auto px-4 flex items-center justify-center gap-2 bg-accent text-on-accent rounded-xl font-medium hover:bg-accent-hover"
+        >
+          <ExternalLink size={18} />
+          Abrir la playlist{state && state.total > state.songs.length ? ` (${state.total} canciones)` : ''}
+        </a>
       )}
     </div>
   );

@@ -2,8 +2,12 @@ import { Hono } from 'hono';
 import { KARAOKE, KARAOKE_PLAYLIST_ID, type KaraokeSong, type KaraokeState } from '../shared/karaoke';
 import type { AppEnv } from './auth';
 import { isPlaylistId, latestSongs, parsePlaylistPage } from './karaokeLogic';
+import { liveStub } from './live';
 
-/** Karaoke de /cum (plan/21-karaoke.md): lee la playlist de YouTube, sin tocar D1. */
+/**
+ * Karaoke de /cum (plan/21-karaoke.md). YouTube se lee solo cuando sincronizo desde Ajustes; el resultado
+ * lo guarda el objeto en vivo y llega a los invitados por el WebSocket. No toca D1.
+ */
 
 async function loadPlaylist(playlistId: string, key: string): Promise<KaraokeState> {
   const songs: KaraokeSong[] = [];
@@ -24,31 +28,32 @@ async function loadPlaylist(playlistId: string, key: string): Promise<KaraokeSta
     pageToken = parsed.next;
     if (!pageToken) break;
   }
-  return latestSongs(songs);
+  return { ...latestSongs(songs), syncedAt: new Date().toISOString() };
 }
 
-export const publicKaraoke = new Hono<AppEnv>();
+/** De la dueña (detrás de Access): `POST /sync` lee la playlist y la reparte. */
+export const karaokeAdmin = new Hono<AppEnv>();
 
-publicKaraoke.get('/', async (c) => {
+karaokeAdmin.post('/sync', async (c) => {
   const key = c.env.YOUTUBE_API_KEY;
-  if (!key || !isPlaylistId(KARAOKE_PLAYLIST_ID)) return c.json({ error: 'El karaoke todavía no está listo' }, 503);
-
-  // Una copia por minuto en la caché del borde: los invitados no gastan la cuota de YouTube
-  const cache = caches.default;
-  const cacheKey = new Request(new URL(`/api/public/cumple/karaoke/cache/${KARAOKE_PLAYLIST_ID}`, c.req.url));
-  const hit = await cache.match(cacheKey);
-  if (hit) return hit;
-
+  if (!key) return c.json({ error: 'Falta el secreto YOUTUBE_API_KEY' }, 503);
+  if (!isPlaylistId(KARAOKE_PLAYLIST_ID)) return c.json({ error: 'Falta KARAOKE_PLAYLIST_ID en src/shared/karaoke.ts' }, 503);
   let state: KaraokeState;
   try {
     state = await loadPlaylist(KARAOKE_PLAYLIST_ID, key);
   } catch (e) {
     console.error('karaoke', e);
-    return c.json({ error: 'No se pudo leer la playlist, intenta en un rato' }, 502);
+    return c.json({ error: 'No se pudo leer la playlist de YouTube' }, 502);
   }
-  const res = Response.json(state, {
-    headers: { 'Cache-Control': `public, max-age=${KARAOKE.cacheSeconds}`, 'X-Robots-Tag': 'noindex' },
-  });
-  c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
-  return res;
+  await liveStub(c.env).publish({ karaoke: state });
+  return c.json(state);
+});
+
+/** Pública, solo para el plan B de /cum (sin WebSocket): lo último que sincronicé. */
+export const publicKaraoke = new Hono<AppEnv>();
+
+publicKaraoke.get('/', async (c) => {
+  c.header('Cache-Control', 'no-store');
+  c.header('X-Robots-Tag', 'noindex');
+  return c.json<KaraokeState>(await liveStub(c.env).karaoke());
 });

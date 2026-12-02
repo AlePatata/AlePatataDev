@@ -51,7 +51,7 @@ export default function Cumple() {
           <Slot>{(onScreen) => <WordleActivity live={live.wordle} poll={fallback && onScreen} />}</Slot>
           <Slot>{(onScreen) => <WordCloudActivity live={live.cloud} poll={fallback && onScreen} />}</Slot>
           <Slot>{(onScreen) => <PizarraActivity live={live.board} poll={fallback && onScreen} />}</Slot>
-          <Slot>{(onScreen) => <KaraokeActivity onScreen={onScreen} />}</Slot>
+          <Slot>{(onScreen) => <KaraokeActivity live={live.karaoke} poll={fallback && onScreen} />}</Slot>
         </section>
       </div>
     </Layout>

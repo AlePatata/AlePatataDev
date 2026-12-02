@@ -6,7 +6,7 @@ import { cumpleWordleAdmin, publicCumpleWordle } from './cumpleWordle';
 import { categories, rules } from './categories';
 import { settings, summary, trends } from './dashboard';
 import { hobbiesAdmin, publicHobbies } from './hobbies';
-import { publicKaraoke } from './karaoke';
+import { karaokeAdmin, publicKaraoke } from './karaoke';
 import { liveStub } from './live';
 import { publicNavidad } from './navidad';
 import { statements } from './statements';
@@ -42,7 +42,7 @@ app.get('/public/cumple/live', async (c) => {
   return liveStub(c.env).fetch(c.req.raw);
 });
 app.route('/public/cumple/wordle', publicCumpleWordle);
-// La lista del karaoke, leída de YouTube con su propia caché (plan/21-karaoke.md)
+// La lista del karaoke: la guarda el objeto en vivo, esto es solo para el plan B (plan/21-karaoke.md)
 app.route('/public/cumple/karaoke', publicKaraoke);
 app.route('/public/cumple', publicCumple);
 
@@ -60,6 +60,7 @@ app.route('/wishlist', wishlist);
 app.route('/hobbies', hobbiesAdmin);
 app.route('/cats', cats);
 app.route('/cumple/wordles', cumpleWordleAdmin);
+app.route('/cumple/karaoke', karaokeAdmin);
 app.route('/cumple', cumpleAdmin);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));

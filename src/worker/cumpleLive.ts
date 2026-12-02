@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import type { LiveMessage, LiveShared } from '../shared/cumpleLive';
+import { EMPTY_KARAOKE, type KaraokeState } from '../shared/karaoke';
 import type { Secrets } from './auth';
 import { boardCells, loadCloud } from './cumple';
 import { MAX_CONNECTIONS, nextChileMidnight } from './cumpleLiveLogic';
@@ -52,6 +53,11 @@ export class CumpleLive extends DurableObject<Env & Secrets> {
     await this.publish(await this.load(kinds));
   }
 
+  /** El karaoke guardado, para el plan B de /cum (RPC desde el Worker). */
+  async karaoke(): Promise<KaraokeState> {
+    return (await this.stored()).karaoke;
+  }
+
   async alarm(): Promise<void> {
     const shared = await this.stored();
     if (shared.wordle.date !== todayInChile()) await this.refresh(['wordle']);
@@ -77,16 +83,22 @@ export class CumpleLive extends DurableObject<Env & Secrets> {
     return this.shared!;
   }
 
-  /** La última foto: en memoria, si no en el storage del objeto, y si no (la primera vez) desde D1. */
+  /**
+   * La última foto: en memoria, si no en el storage del objeto, y si no (la primera vez) desde D1. El
+   * karaoke no está en D1: parte vacío hasta que sincronice la playlist.
+   */
   private async stored(): Promise<LiveShared> {
     this.shared ??= await this.ctx.storage.get<LiveShared>('shared');
     if (!this.shared) {
-      this.shared = (await this.load(['cloud', 'board', 'wordle'])) as LiveShared;
+      this.shared = { ...(await this.load(['cloud', 'board', 'wordle'])), karaoke: EMPTY_KARAOKE } as LiveShared;
       await this.ctx.storage.put('shared', this.shared);
     }
+    // Fotos guardadas antes de que existiera el karaoke
+    this.shared.karaoke ??= EMPTY_KARAOKE;
     return this.shared;
   }
 
+  /** Lee de D1 la nube, la pizarra o el Wordle (el karaoke no se lee de aquí). */
   private async load(kinds: LiveKind[]): Promise<Partial<LiveShared>> {
     const db = this.env.DB;
     const [cloud, cells, wordle] = await Promise.all([

@@ -2,6 +2,7 @@ import { Eye, EyeOff, Lock, LockOpen, Pencil, Plus, RefreshCw, RotateCcw, Trash2
 import { useCallback, useEffect, useState } from 'react';
 import { CUMPLE_LIMITS, type CumpleQuestion, type CumpleQuestionInput } from '../../../shared/cumple';
 import { WORDLE, type CumpleWordle } from '../../../shared/cumpleWordle';
+import { KARAOKE_PLAYLIST_ID, playlistUrl, type KaraokeState } from '../../../shared/karaoke';
 import { BOARD } from '../../../shared/pizarra';
 import { useCumpleLive, type LiveSlices } from '../../../pages/cumple/useCumpleLive';
 import { api } from '../../api';
@@ -10,7 +11,7 @@ import { card, errorText, input, primary } from './ui';
 const small =
   'min-h-10 px-3 flex items-center gap-1.5 rounded-full border border-line text-sm text-ink-soft hover:text-accent hover:border-accent';
 
-/** Ajustes → Cum: la nube de palabras, la pizarra y el Wordle. */
+/** Ajustes → Cum: la nube de palabras, la pizarra, el Wordle y el karaoke. */
 export function CumpleSettings() {
   // Lo que mandan los invitados llega solo, por el mismo WebSocket que /cum (plan/20-cumple-en-vivo.md)
   const { live } = useCumpleLive();
@@ -19,6 +20,7 @@ export function CumpleSettings() {
       <WordCloudSettings live={live.cloud} />
       <PizarraSettings />
       <WordleSettings live={live.wordle} />
+      <KaraokeSettings live={live.karaoke} />
     </div>
   );
 }
@@ -373,6 +375,53 @@ function WordleSettings({ live }: { live: LiveSlices['wordle'] }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Sincronizar la playlist del karaoke (plan/21-karaoke.md): YouTube se lee solo al apretar el botón. */
+function KaraokeSettings({ live }: { live: LiveSlices['karaoke'] }) {
+  const [synced, setSynced] = useState<KaraokeState>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const state = synced ?? live?.value;
+
+  async function sync() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      setSynced(await api<KaraokeState>('/api/cumple/karaoke/sync', { method: 'POST' }));
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className={card}>
+      <h2 className="text-lg font-semibold text-ink">Karaoke</h2>
+      <p className="text-sm text-ink-muted">
+        {KARAOKE_PLAYLIST_ID ? (
+          <a href={playlistUrl(KARAOKE_PLAYLIST_ID)} target="_blank" rel="noopener noreferrer" className="underline decoration-mark hover:text-accent">
+            La playlist
+          </a>
+        ) : (
+          'La playlist (falta KARAOKE_PLAYLIST_ID)'
+        )}{' '}
+        se lee de YouTube solo al sincronizar, y las últimas canciones les llegan al tiro a todos en /cum.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={busy} onClick={sync} className={small}>
+          <RefreshCw size={16} className={busy ? 'motion-safe:animate-spin' : ''} /> Sincronizar
+        </button>
+        <span className="text-sm text-ink-muted">
+          {state?.syncedAt
+            ? `${state.total} ${state.total === 1 ? 'canción' : 'canciones'} · última vez el ${new Date(state.syncedAt).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+            : 'Nunca sincronizada'}
+        </span>
+      </div>
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

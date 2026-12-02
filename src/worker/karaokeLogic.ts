@@ -33,7 +33,7 @@ export function parsePlaylistPage(json: unknown): { songs: KaraokeSong[]; next: 
 }
 
 /** Las últimas agregadas primero, sin repetidos (queda la vez más reciente). */
-export function latestSongs(songs: KaraokeSong[], shown: number = KARAOKE.shown): KaraokeState {
+export function latestSongs(songs: KaraokeSong[], shown: number = KARAOKE.shown): Omit<KaraokeState, 'syncedAt'> {
   const newest = new Map<string, KaraokeSong>();
   for (const song of songs) {
     const seen = newest.get(song.videoId);

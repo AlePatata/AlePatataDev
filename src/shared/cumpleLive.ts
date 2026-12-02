@@ -1,5 +1,6 @@
 import type { CloudWord, PublicQuestion } from './cumple';
 import type { WordleRank } from './cumpleWordle';
+import type { KaraokeState } from './karaoke';
 
 // /cum en vivo (plan/20-cumple-en-vivo.md): lo que el Durable Object manda por WebSocket a todos los
 // conectados. Solo va lo que es igual para todos; lo propio de cada navegador sigue por HTTP.
@@ -27,9 +28,11 @@ export interface LiveShared {
   cloud: LiveCloud;
   board: LiveBoard;
   wordle: LiveWordle;
+  /** No sale de D1: lo guarda el objeto cuando sincronizo la playlist (plan/21-karaoke.md). */
+  karaoke: KaraokeState;
 }
 
-/** `snapshot` trae los tres pedazos (al conectarse); `update`, solo los que cambiaron. */
+/** `snapshot` trae todos los pedazos (al conectarse); `update`, solo los que cambiaron. */
 export type LiveMessage = { type: 'snapshot' } & LiveShared | ({ type: 'update' } & Partial<LiveShared>);
 
 export const LIVE = {
@@ -55,6 +58,11 @@ const isWordle = (v: unknown): v is LiveWordle =>
   typeof v.length === 'number' &&
   Array.isArray(v.leaderboard) &&
   typeof v.solvers === 'number';
+const isKaraoke = (v: unknown): v is KaraokeState =>
+  isObject(v) &&
+  Array.isArray(v.songs) &&
+  typeof v.total === 'number' &&
+  (v.syncedAt === null || typeof v.syncedAt === 'string');
 
 /** Lee un mensaje del WebSocket; `null` si no es uno que se entienda (incluye el `pong`). */
 export function parseLiveMessage(text: unknown): Partial<LiveShared> | null {
@@ -70,7 +78,8 @@ export function parseLiveMessage(text: unknown): Partial<LiveShared> | null {
   if (isCloud(data.cloud)) out.cloud = data.cloud;
   if (isBoard(data.board)) out.board = data.board;
   if (isWordle(data.wordle)) out.wordle = data.wordle;
-  if (data.type === 'snapshot' && !(out.cloud && out.board && out.wordle)) return null;
+  if (isKaraoke(data.karaoke)) out.karaoke = data.karaoke;
+  if (data.type === 'snapshot' && !(out.cloud && out.board && out.wordle && out.karaoke)) return null;
   return Object.keys(out).length ? out : null;
 }
 
