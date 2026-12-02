@@ -6,6 +6,7 @@ import { cumpleWordleAdmin, publicCumpleWordle } from './cumpleWordle';
 import { categories, rules } from './categories';
 import { settings, summary, trends } from './dashboard';
 import { hobbiesAdmin, publicHobbies } from './hobbies';
+import { publicKaraoke } from './karaoke';
 import { liveStub } from './live';
 import { publicNavidad } from './navidad';
 import { statements } from './statements';
@@ -41,6 +42,8 @@ app.get('/public/cumple/live', async (c) => {
   return liveStub(c.env).fetch(c.req.raw);
 });
 app.route('/public/cumple/wordle', publicCumpleWordle);
+// La lista del karaoke, leída de YouTube con su propia caché (plan/21-karaoke.md)
+app.route('/public/cumple/karaoke', publicKaraoke);
 app.route('/public/cumple', publicCumple);
 
 app.use('*', requireAuth);

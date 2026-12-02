@@ -20,6 +20,8 @@ export interface Secrets {
   GITHUB_TOKEN?: string;
   /** Contraseña de /navidad, compartida con la familia. Ver plan/16-navidad.md. */
   FAMILY_PASSWORD?: string;
+  /** YouTube Data API v3, para leer la playlist del karaoke de /cum. Ver plan/21-karaoke.md. */
+  YOUTUBE_API_KEY?: string;
 }
 
 export type AppEnv = {

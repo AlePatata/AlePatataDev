@@ -5,6 +5,7 @@ import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
 import { cumpleApi } from './cumple/api';
 import { stamp, useActivityLoad, useCumpleLive, useOnScreen, type LiveStatus, type Stamped } from './cumple/useCumpleLive';
+import { KaraokeActivity } from './cumple/KaraokeActivity';
 import { PizarraActivity } from './cumple/PizarraActivity';
 import { WordleActivity } from './cumple/WordleActivity';
 import { BIRTHDAY, CUMPLE_LIMITS, countdown, type CumpleState } from '../shared/cumple';
@@ -50,6 +51,7 @@ export default function Cumple() {
           <Slot>{(onScreen) => <WordleActivity live={live.wordle} poll={fallback && onScreen} />}</Slot>
           <Slot>{(onScreen) => <WordCloudActivity live={live.cloud} poll={fallback && onScreen} />}</Slot>
           <Slot>{(onScreen) => <PizarraActivity live={live.board} poll={fallback && onScreen} />}</Slot>
+          <Slot>{(onScreen) => <KaraokeActivity onScreen={onScreen} />}</Slot>
         </section>
       </div>
     </Layout>
