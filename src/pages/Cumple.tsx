@@ -1,17 +1,18 @@
 import { Cake, Send } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { feel } from '../cats/catBus';
 import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
-import { cumpleApi, startPolling } from './cumple/api';
+import { cumpleApi } from './cumple/api';
+import { stamp, useActivityLoad, useCumpleLive, useOnScreen, type LiveStatus, type Stamped } from './cumple/useCumpleLive';
 import { PizarraActivity } from './cumple/PizarraActivity';
 import { WordleActivity } from './cumple/WordleActivity';
 import { BIRTHDAY, CUMPLE_LIMITS, countdown, type CumpleState } from '../shared/cumple';
+import type { LiveCloud } from '../shared/cumpleLive';
 
 // Cuenta regresiva del cum y actividades para los invitados (plan/17-cumple.md)
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
-const POLL_MS = 4000;
 const target = new Date(BIRTHDAY).getTime();
 
 /** Título y `noindex` mientras la página está abierta. */
@@ -32,20 +33,50 @@ function usePageMeta() {
 
 export default function Cumple() {
   usePageMeta();
+  // Una sola conexión para las tres actividades (plan/20-cumple-en-vivo.md)
+  const { live, status } = useCumpleLive();
+  const fallback = status === 'fallback';
   return (
     <Layout>
       <div className="w-full max-w-3xl mx-auto px-4 py-8 space-y-8">
         <Countdown />
         <section aria-labelledby="actividades" className="space-y-4">
-          <h2 id="actividades" className="text-xl font-bold text-ink">
-            Actividades
-          </h2>
-          <WordleActivity />
-          <WordCloudActivity />
-          <PizarraActivity />
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="actividades" className="text-xl font-bold text-ink">
+              Actividades
+            </h2>
+            <LiveBadge status={status} />
+          </div>
+          <Slot>{(onScreen) => <WordleActivity live={live.wordle} poll={fallback && onScreen} />}</Slot>
+          <Slot>{(onScreen) => <WordCloudActivity live={live.cloud} poll={fallback && onScreen} />}</Slot>
+          <Slot>{(onScreen) => <PizarraActivity live={live.board} poll={fallback && onScreen} />}</Slot>
         </section>
       </div>
     </Layout>
+  );
+}
+
+/** Envuelve una actividad para saber si está en pantalla (el plan B solo pregunta por esas). */
+function Slot({ children }: { children: (onScreen: boolean) => ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(ref);
+  return <div ref={ref}>{children(onScreen)}</div>;
+}
+
+function LiveBadge({ status }: { status: LiveStatus }) {
+  if (status === 'connecting') return null;
+  if (status === 'live') {
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-ink-muted">
+        <span className="size-2 rounded-full bg-accent motion-safe:animate-pulse" aria-hidden="true" />
+        En vivo
+      </span>
+    );
+  }
+  return (
+    <span className="text-xs text-ink-faint" role="status">
+      Reconectando…
+    </span>
   );
 }
 
@@ -108,33 +139,39 @@ function Countdown() {
   );
 }
 
-function WordCloudActivity() {
-  const [state, setState] = useState<CumpleState>();
+function WordCloudActivity({ live, poll }: { live: Stamped<LiveCloud> | undefined; poll: boolean }) {
+  const [own, setOwn] = useState<Stamped<CumpleState>>();
   const [loadError, setLoadError] = useState<string>();
   const [word, setWord] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
 
-  // Se actualiza sola mientras la pestaña está a la vista
+  // Lo propio (cuántas palabras mandé) por HTTP; la nube llega en vivo
+  const reload = useActivityLoad(
+    () =>
+      cumpleApi<CumpleState>('').then(
+        (s) => {
+          setOwn(stamp(s));
+          setLoadError(undefined);
+        },
+        (e) => setLoadError(e.message),
+      ),
+    poll,
+  );
+  const loaded = !!own;
+  const questionId = own?.value.question?.id;
+  const liveQuestionId = live?.value.question?.id;
+  // Otra pregunta en pantalla: hay que volver a pedir cuántas palabras me quedan en esa
   useEffect(() => {
-    let cancelled = false;
-    const stop = startPolling(
-      () =>
-        cumpleApi<CumpleState>('').then(
-          (s) => {
-            if (cancelled) return;
-            setState(s);
-            setLoadError(undefined);
-          },
-          (e) => !cancelled && setLoadError(e.message),
-        ),
-      POLL_MS,
-    );
-    return () => {
-      cancelled = true;
-      stop();
-    };
-  }, []);
+    if (loaded && live && liveQuestionId !== questionId) reload();
+  }, [live, loaded, liveQuestionId, questionId, reload]);
+
+  // La nube, de lo más nuevo: lo que llegó en vivo o la respuesta a mi propia palabra
+  const state =
+    own &&
+    (live && live.at > own.at && liveQuestionId === questionId
+      ? { ...own.value, question: live.value.question, words: live.value.words }
+      : own.value);
 
   if (!state) {
     return <p className={`${card} p-6 text-center text-ink-muted`}>{loadError ?? 'Cargando…'}</p>;
@@ -152,7 +189,7 @@ function WordCloudActivity() {
     setSending(true);
     setError(undefined);
     try {
-      setState(await cumpleApi<CumpleState>('/answers', { questionId: question.id, word }));
+      setOwn(stamp(await cumpleApi<CumpleState>('/answers', { questionId: question.id, word })));
       setWord('');
       if (left === 1) feel('orgulloso', { message: '¡Gracias por tus palabras!', cooldownMs: 0 });
     } catch (e) {

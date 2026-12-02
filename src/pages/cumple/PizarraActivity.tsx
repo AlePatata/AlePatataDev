@@ -4,15 +4,16 @@ import { feel } from '../../cats/catBus';
 import { CooldownClock } from '../../components/CooldownClock';
 import { PixelBoard, type Cell } from '../../components/PixelBoard';
 import { BOARD, PALETTE, type BoardState } from '../../shared/pizarra';
-import { CumpleError, cumpleApi, startPolling } from './api';
+import type { LiveBoard } from '../../shared/cumpleLive';
+import { CumpleError, cumpleApi } from './api';
+import { newest, stamp, useActivityLoad, type Stamped } from './useCumpleLive';
 
 // Pizarra de pixeles del cumple: un cuadrito cada 20 segundos (plan/18-pizarra.md)
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
-const POLL_MS = 4000;
 
-export function PizarraActivity() {
-  const [cells, setCells] = useState<string>();
+export function PizarraActivity({ live, poll }: { live: Stamped<LiveBoard> | undefined; poll: boolean }) {
+  const [own, setOwn] = useState<Stamped<LiveBoard>>();
   const [readyAt, setReadyAt] = useState(0);
   const [loadError, setLoadError] = useState<string>();
   const [selected, setSelected] = useState<Cell | null>(null);
@@ -21,31 +22,26 @@ export function PizarraActivity() {
   const [error, setError] = useState<string>();
 
   function apply(state: Pick<BoardState, 'waitMs'> & Partial<BoardState>) {
-    if (state.cells) setCells(state.cells);
+    if (state.cells) setOwn(stamp({ cells: state.cells }));
     const next = Date.now() + state.waitMs;
     // Sin saltitos del reloj por el viaje de cada respuesta
     setReadyAt((prev) => (Math.abs(prev - next) > 1500 ? next : prev));
   }
 
-  useEffect(() => {
-    let cancelled = false;
-    const stop = startPolling(
-      () =>
-        cumpleApi<BoardState>('/board').then(
-          (s) => {
-            if (cancelled) return;
-            apply(s);
-            setLoadError(undefined);
-          },
-          (e) => !cancelled && setLoadError(e.message),
-        ),
-      POLL_MS,
-    );
-    return () => {
-      cancelled = true;
-      stop();
-    };
-  }, []);
+  // Lo propio (cuánto me falta para pintar) por HTTP; las casillas llegan en vivo
+  useActivityLoad(
+    () =>
+      cumpleApi<BoardState>('/board').then(
+        (s) => {
+          apply(s);
+          setLoadError(undefined);
+        },
+        (e) => setLoadError(e.message),
+      ),
+    poll,
+  );
+  // Las casillas, de lo más nuevo: lo que llegó en vivo o la respuesta a mi propio cuadrito
+  const cells = newest(live, own)?.cells;
 
   const [now, setNow] = useState(() => Date.now());
   // Para habilitar el botón justo cuando termina la espera

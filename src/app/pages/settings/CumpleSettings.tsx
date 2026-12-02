@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CUMPLE_LIMITS, type CumpleQuestion, type CumpleQuestionInput } from '../../../shared/cumple';
 import { WORDLE, type CumpleWordle } from '../../../shared/cumpleWordle';
 import { BOARD } from '../../../shared/pizarra';
+import { useCumpleLive, type LiveSlices } from '../../../pages/cumple/useCumpleLive';
 import { api } from '../../api';
 import { card, errorText, input, primary } from './ui';
 
@@ -11,17 +12,19 @@ const small =
 
 /** Ajustes → Cum: la nube de palabras, la pizarra y el Wordle. */
 export function CumpleSettings() {
+  // Lo que mandan los invitados llega solo, por el mismo WebSocket que /cum (plan/20-cumple-en-vivo.md)
+  const { live } = useCumpleLive();
   return (
     <div className="space-y-4">
-      <WordCloudSettings />
+      <WordCloudSettings live={live.cloud} />
       <PizarraSettings />
-      <WordleSettings />
+      <WordleSettings live={live.wordle} />
     </div>
   );
 }
 
 /** Las preguntas de la nube de palabras de /cum (plan/17-cumple.md). */
-function WordCloudSettings() {
+function WordCloudSettings({ live }: { live: LiveSlices['cloud'] }) {
   const [questions, setQuestions] = useState<CumpleQuestion[]>();
   const [prompt, setPrompt] = useState('');
   const [error, setError] = useState<string>();
@@ -32,12 +35,9 @@ function WordCloudSettings() {
 
   useEffect(reload, [reload]);
 
-  // Durante la fiesta las palabras llegan solas: se recarga mientras hay una pregunta en pantalla
-  const live = questions?.some((q) => q.active && q.open);
+  // Durante la fiesta las palabras llegan solas: se recarga cuando cambia la nube en pantalla
   useEffect(() => {
-    if (!live) return;
-    const timer = setInterval(reload, 5000);
-    return () => clearInterval(timer);
+    if (live) reload();
   }, [live, reload]);
 
   async function run(action: () => Promise<unknown>) {
@@ -220,7 +220,7 @@ const hour = (ms: number) =>
   new Date(ms).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit' });
 
 /** Las palabras del Wordle de cada día y quiénes lo resolvieron (plan/19-wordle.md). */
-function WordleSettings() {
+function WordleSettings({ live }: { live: LiveSlices['wordle'] }) {
   const [words, setWords] = useState<CumpleWordle[]>();
   const [date, setDate] = useState('');
   const [word, setWord] = useState('');
@@ -230,6 +230,10 @@ function WordleSettings() {
     api<CumpleWordle[]>('/api/cumple/wordles').then(setWords, (e) => setError(errorText(e)));
   }, []);
   useEffect(reload, [reload]);
+  // Alguien entró al ranking de hoy
+  useEffect(() => {
+    if (live) reload();
+  }, [live, reload]);
 
   // Propone el primer día desde hoy que no tiene palabra
   const taken = new Set(words?.map((w) => w.date));

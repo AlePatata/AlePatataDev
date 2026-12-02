@@ -2,12 +2,13 @@ import { Delete, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { feel } from '../../cats/catBus';
 import { WORDLE, normalizeWordle, type Mark, type WordleState } from '../../shared/cumpleWordle';
-import { CumpleError, cumpleApi, startPolling } from './api';
+import { withMine, type LiveWordle } from '../../shared/cumpleLive';
+import { CumpleError, cumpleApi } from './api';
+import { stamp, useActivityLoad, type Stamped } from './useCumpleLive';
 
 // Wordle diario del cumple: la palabra la elijo yo en Ajustes y se revisa en el servidor (plan/19-wordle.md)
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
-const POLL_MS = 8000;
 
 // Clases completas para que Tailwind las genere
 const TILE: Record<Mark, string> = {
@@ -33,8 +34,8 @@ const KEYS = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
 const time = (ms: number) =>
   new Date(ms).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit' });
 
-export function WordleActivity() {
-  const [state, setState] = useState<WordleState>();
+export function WordleActivity({ live, poll }: { live: Stamped<LiveWordle> | undefined; poll: boolean }) {
+  const [own, setOwn] = useState<Stamped<WordleState>>();
   const [loadError, setLoadError] = useState<string>();
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
@@ -51,28 +52,35 @@ export function WordleActivity() {
     // Si cambió el día, se empieza de cero
     if (date.current && date.current !== s.date) setTyped('');
     date.current = s.date;
-    setState(s);
+    setOwn(stamp(s));
   }
 
+  // Lo propio (mis intentos, mi puesto) por HTTP; el ranking llega en vivo
+  const reload = useActivityLoad(
+    () =>
+      cumpleApi<WordleState>('/wordle').then(
+        (s) => {
+          apply(s);
+          setLoadError(undefined);
+        },
+        (e) => setLoadError(e.message),
+      ),
+    poll,
+  );
+  const loadedDate = own?.value.date;
+  const loadedLength = own?.value.length;
+  const sameDay = !!live && live.value.date === loadedDate && live.value.length === loadedLength;
+  // Día nuevo o cambió la palabra de hoy: se vuelve a pedir el tablero propio
   useEffect(() => {
-    let cancelled = false;
-    const stop = startPolling(
-      () =>
-        cumpleApi<WordleState>('/wordle').then(
-          (s) => {
-            if (cancelled) return;
-            apply(s);
-            setLoadError(undefined);
-          },
-          (e) => !cancelled && setLoadError(e.message),
-        ),
-      POLL_MS,
-    );
-    return () => {
-      cancelled = true;
-      stop();
-    };
-  }, []);
+    if (live && loadedDate !== undefined && !sameDay) reload();
+  }, [live, loadedDate, sameDay, reload]);
+
+  // El ranking, de lo más nuevo: lo que llegó en vivo o la respuesta a mi propio intento
+  const state =
+    own &&
+    (live && sameDay && live.at > own.at
+      ? { ...own.value, leaderboard: withMine(live.value.leaderboard, own.value.myRank), solvers: live.value.solvers }
+      : own.value);
 
   const playing = !!state && state.length > 0 && !state.solved && state.guesses.length < state.maxTries;
 
