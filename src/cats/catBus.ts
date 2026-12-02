@@ -33,6 +33,12 @@ let nextId = 1;
 const hideTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const lastShown = new Map<Emotion, number>();
 const listeners = new Set<() => void>();
+/** El gatito enamorado es solo para mi pololo: lo activa usePartnerLove cuando entra con su cuenta. */
+let loveAllowed = false;
+
+export function setLoveAllowed(allowed: boolean) {
+  loveAllowed = allowed;
+}
 
 function set(next: CatMood[]) {
   const kept = new Set(next.map((m) => m.id));
@@ -55,6 +61,7 @@ export function feel(emotion: Emotion, { message, cooldownMs = DEFAULT_COOLDOWN_
   const amount = getCatAmount();
   const now = Date.now();
   if (!force) {
+    if (emotion === 'enamorado' && !loveAllowed) return;
     if (amount <= 0 || !cooledDown(lastShown.get(emotion), now, cooldownMs)) return;
     // Se cuenta aunque no salga, si no un disparador continuo insistiría hasta ganar el sorteo
     lastShown.set(emotion, now);

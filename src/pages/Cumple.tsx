@@ -67,7 +67,7 @@ function Countdown() {
   }, [left.done]);
 
   useEffect(() => {
-    if (left.done) feel('enamorado', { message: '¡Hoy es mi cumple! 🎉', cooldownMs: 0 });
+    if (left.done) feel('orgulloso', { message: '¡Hoy es mi cumple! 🎉', cooldownMs: 0 });
   }, [left.done]);
 
   const date = new Date(target).toLocaleDateString('es-CL', {

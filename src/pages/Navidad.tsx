@@ -105,7 +105,7 @@ export default function Navidad() {
     storage.set(token);
     setLoginError(undefined);
     setToken(token);
-    feel('enamorado', { message: '¡Feliz Navidad! 🎄', cooldownMs: 0 });
+    feel('orgulloso', { message: '¡Feliz Navidad! 🎄', cooldownMs: 0 });
   }
 
   return (
@@ -344,7 +344,7 @@ function Board({ api, onUnauthorized }: { api: Api; onUnauthorized: () => void }
                 onSave={(body) =>
                   save(async () => {
                     await api(`/lists/${list.id}/items`, { method: 'POST', body });
-                    feel('enamorado', { cooldownMs: 0 });
+                    feel('orgulloso', { message: '¡Regalo anotado! 🎁', cooldownMs: 0 });
                   })
                 }
               />

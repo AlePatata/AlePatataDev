@@ -93,7 +93,7 @@ export function WordleActivity() {
       setTyped('');
       const done = () => {
         setReveal(null);
-        if (next.solved) feel('enamorado', { message: '¡Lo adivinaste!', cooldownMs: 0 });
+        if (next.solved) feel('orgulloso', { message: '¡Lo adivinaste!', cooldownMs: 0 });
         else if (next.answer) feel('triste', { message: `Era ${next.answer}…`, cooldownMs: 0 });
       };
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
