@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { CUMPLE_LIMITS, type CloudWord, type CumpleQuestion, type CumpleQuestionInput, type CumpleState } from '../shared/cumple';
+import type { LiveCloud } from '../shared/cumpleLive';
 import type { AppEnv } from './auth';
+import { notifyLive } from './live';
 import { validateQuestion, validateWord, voterId } from './cumpleLogic';
 import { BOARD, type BoardState, type PixelInput } from '../shared/pizarra';
 import { cellPatch, encodeBoard, validatePixel, waitFor } from './pizarraLogic';
@@ -19,10 +21,20 @@ async function cloud(db: D1Database, questionId: number): Promise<CloudWord[]> {
   return results;
 }
 
-async function publicState(db: D1Database, voter: string | null): Promise<CumpleState> {
-  const row = await db
+const activeQuestion = (db: D1Database) =>
+  db
     .prepare('SELECT id, prompt, open FROM cumple_questions WHERE active = 1 ORDER BY id DESC LIMIT 1')
     .first<{ id: number; prompt: string; open: number }>();
+
+/** La pregunta en pantalla y su nube: lo que /cum en vivo reparte a todos. */
+export async function loadCloud(db: D1Database): Promise<LiveCloud> {
+  const row = await activeQuestion(db);
+  if (!row) return { question: null, words: [] };
+  return { question: { id: row.id, prompt: row.prompt, open: row.open === 1 }, words: await cloud(db, row.id) };
+}
+
+async function publicState(db: D1Database, voter: string | null): Promise<CumpleState> {
+  const row = await activeQuestion(db);
   if (!row) return { question: null, words: [], mine: 0 };
   const [words, mine] = await Promise.all([
     cloud(db, row.id),
@@ -78,7 +90,9 @@ publicCumple.post('/answers', async (c) => {
     .prepare('INSERT INTO cumple_answers (question_id, voter, word, word_key) VALUES (?, ?, ?, ?)')
     .bind(parsed.questionId, voter, parsed.word, parsed.key)
     .run();
-  return c.json<CumpleState>(await publicState(db, voter), 201);
+  const state = await publicState(db, voter);
+  notifyLive(c, { cloud: { question: state.question, words: state.words } });
+  return c.json<CumpleState>(state, 201);
 });
 
 /** La pizarra de pixeles (plan/18-pizarra.md) y cuánto le falta a este navegador para pintar. */
@@ -94,7 +108,7 @@ async function boardState(db: D1Database, voter: string | null, now: number): Pr
  * La pizarra codificada, de su única fila en `cumple_board` (el polling lee 1 fila, no todas las
  * casillas). Si no existe (recién migrada o borrada), se arma desde `cumple_pixels` y se guarda.
  */
-async function boardCells(db: D1Database): Promise<string> {
+export async function boardCells(db: D1Database): Promise<string> {
   const row = await db.prepare('SELECT cells FROM cumple_board WHERE id = 1').first<{ cells: string }>();
   if (row) return row.cells;
   const { results } = await db.prepare('SELECT x, y, color FROM cumple_pixels').all<PixelInput>();
@@ -145,7 +159,9 @@ publicCumple.post('/pixels', async (c) => {
       .prepare('UPDATE cumple_board SET cells = substr(cells, 1, ?1) || ?2 || substr(cells, ?1 + 2) WHERE id = 1')
       .bind(index, char),
   ]);
-  return c.json<BoardState>(await boardState(db, voter, now), 201);
+  const state = await boardState(db, voter, now);
+  notifyLive(c, { board: { cells: state.cells } });
+  return c.json<BoardState>(state, 201);
 });
 
 /** Lo de la dueña, detrás de Access. */
@@ -203,6 +219,7 @@ cumpleAdmin.patch('/questions/:id', async (c) => {
     b.active ? [db.prepare('UPDATE cumple_questions SET active = 0 WHERE id != ?').bind(id), update] : [update],
   );
   if (!results.at(-1)!.meta.changes) return c.json({ error: 'not_found' }, 404);
+  notifyLive(c, ['cloud']);
   return c.json({ ok: true });
 });
 
@@ -214,6 +231,7 @@ cumpleAdmin.delete('/questions/:id', async (c) => {
     db.prepare('DELETE FROM cumple_answers WHERE question_id = ?').bind(id),
     db.prepare('DELETE FROM cumple_questions WHERE id = ?').bind(id),
   ]);
+  notifyLive(c, ['cloud']);
   return c.json({ ok: true });
 });
 
@@ -222,6 +240,7 @@ cumpleAdmin.delete('/questions/:id/answers', async (c) => {
   const id = idParam(c.req.param('id'));
   if (id === null) return c.json({ error: 'Pregunta inválida' }, 400);
   await c.env.DB.prepare('DELETE FROM cumple_answers WHERE question_id = ?').bind(id).run();
+  notifyLive(c, ['cloud']);
   return c.json({ ok: true });
 });
 
@@ -230,6 +249,7 @@ cumpleAdmin.delete('/questions/:id/words/:key', async (c) => {
   const id = idParam(c.req.param('id'));
   if (id === null) return c.json({ error: 'Pregunta inválida' }, 400);
   await c.env.DB.prepare('DELETE FROM cumple_answers WHERE question_id = ? AND word_key = ?').bind(id, c.req.param('key')).run();
+  notifyLive(c, ['cloud']);
   return c.json({ ok: true });
 });
 
@@ -237,5 +257,6 @@ cumpleAdmin.delete('/questions/:id/words/:key', async (c) => {
 cumpleAdmin.delete('/pixels', async (c) => {
   const db = c.env.DB;
   await db.batch([db.prepare('DELETE FROM cumple_pixels'), db.prepare('DELETE FROM cumple_board')]);
+  notifyLive(c, ['board']);
   return c.json({ ok: true });
 });

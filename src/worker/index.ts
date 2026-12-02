@@ -6,11 +6,14 @@ import { cumpleWordleAdmin, publicCumpleWordle } from './cumpleWordle';
 import { categories, rules } from './categories';
 import { settings, summary, trends } from './dashboard';
 import { hobbiesAdmin, publicHobbies } from './hobbies';
+import { liveStub } from './live';
 import { publicNavidad } from './navidad';
 import { statements } from './statements';
 import { runSync } from './sync';
 import { transactions } from './transactions';
 import { wishlist } from './wishlist';
+
+export { CumpleLive } from './cumpleLive';
 
 const app = new Hono<AppEnv>().basePath('/api');
 
@@ -29,6 +32,14 @@ app.route('/public/cats', publicCats);
 app.route('/public/navidad', publicNavidad);
 // Cuenta regresiva del cumple: la nube de palabras es abierta para los invitados (plan/17-cumple.md)
 // El Wordle diario del cumple, igual de abierto (plan/19-wordle.md)
+// /cum en vivo: el WebSocket va directo al Durable Object (plan/20-cumple-en-vivo.md). Va antes de
+// publicCumple para que su middleware no toque los headers de la respuesta 101.
+app.get('/public/cumple/live', async (c) => {
+  if (c.req.header('Upgrade') !== 'websocket') return c.json({ error: 'Se necesita WebSocket' }, 426);
+  const { success } = await c.env.CUMPLE_LIVE_LIMIT.limit({ key: c.req.header('CF-Connecting-IP') ?? 'local' });
+  if (!success) return c.json({ error: 'Muchas conexiones desde esta red, espera un minuto' }, 429);
+  return liveStub(c.env).fetch(c.req.raw);
+});
 app.route('/public/cumple/wordle', publicCumpleWordle);
 app.route('/public/cumple', publicCumple);
 

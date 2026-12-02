@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { WORDLE, type CumpleWordle, type WordleState } from '../shared/cumpleWordle';
+import type { LiveWordle } from '../shared/cumpleLive';
 import type { AppEnv } from './auth';
+import { notifyLive } from './live';
 import { voterId } from './cumpleLogic';
 import { todayInChile } from './db';
 import { inDictionary } from './palabras';
@@ -63,6 +65,28 @@ async function wordleState(db: D1Database, voter: string | null, date: string): 
   };
 }
 
+/** Lo del Wordle del día que es igual para todos: lo que /cum en vivo reparte. */
+export async function loadLiveWordle(db: D1Database, date: string): Promise<LiveWordle> {
+  const row = await db.prepare('SELECT word FROM cumple_wordles WHERE date = ?').bind(date).first<{ word: string }>();
+  if (!row) return { date, length: 0, leaderboard: [], solvers: 0 };
+  const [top, total] = await Promise.all([
+    db
+      .prepare('SELECT name, tries, solved_at AS solvedAt FROM cumple_wordle_solvers WHERE date = ? ORDER BY solved_at, id LIMIT ?')
+      .bind(date, WORDLE.leaderboard)
+      .all<{ name: string | null; tries: number; solvedAt: number }>(),
+    db.prepare('SELECT COUNT(*) AS n FROM cumple_wordle_solvers WHERE date = ?').bind(date).first<{ n: number }>(),
+  ]);
+  return { date, length: [...row.word].length, leaderboard: top.results, solvers: total?.n ?? 0 };
+}
+
+/** El pedazo compartido sacado de un estado ya calculado (sin volver a leer D1). */
+const liveWordle = (s: WordleState): LiveWordle => ({
+  date: s.date,
+  length: s.length,
+  leaderboard: s.leaderboard.map(({ name, tries, solvedAt }) => ({ name, tries, solvedAt })),
+  solvers: s.solvers,
+});
+
 export const publicCumpleWordle = new Hono<AppEnv>();
 
 publicCumpleWordle.use('*', async (c, next) => {
@@ -103,7 +127,8 @@ publicCumpleWordle.post('/guesses', async (c) => {
     return c.json({ error, ...state }, 403);
   }
 
-  if (solved(score(row.word, parsed.guess))) {
+  const won = solved(score(row.word, parsed.guess));
+  if (won) {
     await db
       .prepare(
         `INSERT OR IGNORE INTO cumple_wordle_solvers (date, voter, tries, solved_at)
@@ -112,7 +137,10 @@ publicCumpleWordle.post('/guesses', async (c) => {
       .bind(date, voter, Date.now())
       .run();
   }
-  return c.json<WordleState>(await wordleState(db, voter, date), 201);
+  const state = await wordleState(db, voter, date);
+  // Solo cambia lo de todos cuando alguien entra al ranking
+  if (won) notifyLive(c, { wordle: liveWordle(state) });
+  return c.json<WordleState>(state, 201);
 });
 
 publicCumpleWordle.post('/name', async (c) => {
@@ -127,7 +155,9 @@ publicCumpleWordle.post('/name', async (c) => {
     .bind(parsed.name, date, voter)
     .run();
   if (!meta.changes) return c.json({ error: 'Primero resuelve el Wordle (y el nombre se pone una sola vez)' }, 400);
-  return c.json<WordleState>(await wordleState(db, voter, date));
+  const state = await wordleState(db, voter, date);
+  notifyLive(c, { wordle: liveWordle(state) });
+  return c.json<WordleState>(state);
 });
 
 /** Lo de la dueña, detrás de Access: las palabras de cada día y el ranking. */
@@ -157,6 +187,7 @@ cumpleWordleAdmin.post('/', async (c) => {
     .bind(parsed.date, parsed.word)
     .run();
   if (!meta.changes) return c.json({ error: 'Ese día ya tiene palabra' }, 409);
+  notifyLive(c, ['wordle']);
   return c.json({ ok: true }, 201);
 });
 
@@ -169,6 +200,7 @@ cumpleWordleAdmin.delete('/:date', async (c) => {
     db.prepare('DELETE FROM cumple_wordle_solvers WHERE date = ?').bind(date),
     db.prepare('DELETE FROM cumple_wordles WHERE date = ?').bind(date),
   ]);
+  notifyLive(c, ['wordle']);
   return c.json({ ok: true });
 });
 
@@ -177,5 +209,6 @@ cumpleWordleAdmin.delete('/:date/solvers/:id', async (c) => {
   const id = Number(c.req.param('id'));
   if (!Number.isInteger(id)) return c.json({ error: 'Fila inválida' }, 400);
   await c.env.DB.prepare('DELETE FROM cumple_wordle_solvers WHERE id = ? AND date = ?').bind(id, c.req.param('date')).run();
+  notifyLive(c, ['wordle']);
   return c.json({ ok: true });
 });

@@ -37,8 +37,16 @@
 		// Holgado: en la fiesta muchos invitados comparten el wifi (plan/18-pizarra.md)
 		{ "name": "CUMPLE_PIXEL_LIMIT", "namespace_id": "1603", "simple": { "limit": 200, "period": 60 } },
 		// Intentos del Wordle del cumple; también holgado por el wifi compartido (plan/19-wordle.md)
-		{ "name": "CUMPLE_WORDLE_LIMIT", "namespace_id": "1604", "simple": { "limit": 120, "period": 60 } }
+		{ "name": "CUMPLE_WORDLE_LIMIT", "namespace_id": "1604", "simple": { "limit": 120, "period": 60 } },
+		// Conexiones al WebSocket de /cum en vivo; holgado por el wifi compartido (plan/20-cumple-en-vivo.md)
+		{ "name": "CUMPLE_LIVE_LIMIT", "namespace_id": "1605", "simple": { "limit": 60, "period": 60 } }
 	],
+	// /cum en vivo: una sola instancia reparte los cambios a todos por WebSocket (plan/20-cumple-en-vivo.md).
+	// El plan gratis solo permite objetos con SQLite
+	"durable_objects": {
+		"bindings": [{ "name": "CUMPLE_LIVE", "class_name": "CumpleLive" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["CumpleLive"] }],
 	// Sincroniza los hobbies cada 2 horas (src/worker/sync.ts)
 	"triggers": { "crons": ["0 */2 * * *"] },
 	"observability": {
