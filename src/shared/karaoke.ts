@@ -1,10 +1,7 @@
 // Lista del karaoke de /cum, leída de una playlist de YouTube (plan/21-karaoke.md).
 
-/**
- * Id de la playlist (lo que va después de `list=` en su link).
- * PLACEHOLDER: poner el de la playlist real antes de la fiesta.
- */
-export const KARAOKE_PLAYLIST_ID = '';
+/** Id de la playlist (lo que va después de `list=` en su link). Tiene que ser pública o no listada. */
+export const KARAOKE_PLAYLIST_ID = 'PLV7eHvbad8V4';
 
 export const KARAOKE = {
   /** Cuántas canciones se muestran, de la más nueva a la más antigua. */
