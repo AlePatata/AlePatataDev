@@ -6,12 +6,13 @@ import { KARAOKE_PLAYLIST_ID, playlistUrl, type KaraokeState } from '../../../sh
 import { BOARD } from '../../../shared/pizarra';
 import { useCumpleLive, type LiveSlices } from '../../../pages/cumple/useCumpleLive';
 import { api } from '../../api';
+import { GiftsSettings } from './GiftsSettings';
 import { card, errorText, input, primary } from './ui';
 
 const small =
   'min-h-10 px-3 flex items-center gap-1.5 rounded-full border border-line text-sm text-ink-soft hover:text-accent hover:border-accent';
 
-/** Ajustes → Cum: la nube de palabras, la pizarra, el Wordle y el karaoke. */
+/** Ajustes → Cum: la nube de palabras, la pizarra, el Wordle, el karaoke y los regalos. */
 export function CumpleSettings() {
   // Lo que mandan los invitados llega solo, por el mismo WebSocket que /cum (plan/20-cumple-en-vivo.md)
   const { live } = useCumpleLive();
@@ -21,6 +22,7 @@ export function CumpleSettings() {
       <PizarraSettings />
       <WordleSettings live={live.wordle} />
       <KaraokeSettings live={live.karaoke} />
+      <GiftsSettings live={live.gifts} />
     </div>
   );
 }
