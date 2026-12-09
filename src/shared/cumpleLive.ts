@@ -32,19 +32,24 @@ export interface LiveShared {
   karaoke: KaraokeState;
 }
 
-/** `snapshot` trae todos los pedazos (al conectarse); `update`, solo los que cambiaron. */
-export type LiveMessage = { type: 'snapshot' } & LiveShared | ({ type: 'update' } & Partial<LiveShared>);
+/**
+ * `snapshot` trae todos los pedazos (al conectarse) y la versión desplegada (`build`, para que una pestaña
+ * con código viejo se recargue); `update`, solo los pedazos que cambiaron.
+ */
+export type LiveMessage = ({ type: 'snapshot'; build: string } & LiveShared) | ({ type: 'update' } & Partial<LiveShared>);
+
+/** Lo que se pudo leer de un mensaje. */
+export type LiveUpdate = Partial<LiveShared> & { build?: string };
 
 export const LIVE = {
   /** Cada cuánto el navegador manda `ping` para darse cuenta si la conexión murió. */
   pingMs: 30_000,
   /** Sin `pong` en este tiempo, se da por muerta. */
   pongTimeoutMs: 10_000,
-  /** Intentos fallidos seguidos antes de pasar al plan B (polling lento). */
-  fallbackAfter: 4,
-  /** Polling del plan B, solo para la actividad en pantalla. */
-  fallbackPollMs: 30_000,
-  maxDelayMs: 30_000,
+  /** Intentos fallidos seguidos antes de mostrar "Sin conexión" (se sigue intentando, sin polling). */
+  offlineAfter: 4,
+  /** Espera máxima entre reintentos. */
+  maxDelayMs: 60_000,
 } as const;
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -65,7 +70,7 @@ const isKaraoke = (v: unknown): v is KaraokeState =>
   (v.syncedAt === null || typeof v.syncedAt === 'string');
 
 /** Lee un mensaje del WebSocket; `null` si no es uno que se entienda (incluye el `pong`). */
-export function parseLiveMessage(text: unknown): Partial<LiveShared> | null {
+export function parseLiveMessage(text: unknown): LiveUpdate | null {
   if (typeof text !== 'string') return null;
   let data: unknown;
   try {
@@ -74,12 +79,13 @@ export function parseLiveMessage(text: unknown): Partial<LiveShared> | null {
     return null;
   }
   if (!isObject(data) || (data.type !== 'snapshot' && data.type !== 'update')) return null;
-  const out: Partial<LiveShared> = {};
+  const out: LiveUpdate = {};
   if (isCloud(data.cloud)) out.cloud = data.cloud;
   if (isBoard(data.board)) out.board = data.board;
   if (isWordle(data.wordle)) out.wordle = data.wordle;
   if (isKaraoke(data.karaoke)) out.karaoke = data.karaoke;
   if (data.type === 'snapshot' && !(out.cloud && out.board && out.wordle && out.karaoke)) return null;
+  if (data.type === 'snapshot' && typeof data.build === 'string' && data.build) out.build = data.build;
   return Object.keys(out).length ? out : null;
 }
 

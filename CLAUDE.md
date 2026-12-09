@@ -150,8 +150,11 @@ object as the `karaoke` live piece and reaches guests over the socket. Parsing a
 same for everyone (`LiveShared` in `src/shared/cumpleLive.ts`: cloud, board, Wordle leaderboard); each browser's
 own state still comes over HTTP. D1 stays the source of truth: after any change, a route calls `notifyLive`
 (`src/worker/live.ts`) with the new piece or the kinds to re-read, so **every new route that changes something
-guests see must call it**. Browsers only send `ping` (auto-answered without waking the object); after a few
-failed reconnects they fall back to HTTP every 30 s for the activity on screen. Keep polled queries cheap anyway.
+guests see must call it**. Browsers only send `ping` (auto-answered without waking the object). **Nothing in
+`/cum` polls**: without a socket the page shows "Sin conexión · Reintentar" and keeps retrying (backoff up to 60 s,
+only while the tab is visible); each browser's own state is loaded once and then changes only with its own actions.
+The snapshot carries `build` (`__BUILD_ID__`, defined in `vite.config.ts` for page and Worker alike) so a tab left
+open with old code reloads itself once after a deploy (old polling tabs burned the free Worker requests in 2026-12).
 
 **Gatitos** (see `plan/12-gatitos.md`): an SVG cat pops up in the corner with an emotion. Anything can
 call `feel(emotion, { message?, cooldownMs? })` from `src/cats/catBus.ts`; global triggers (fast mouse,

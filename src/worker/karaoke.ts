@@ -48,12 +48,3 @@ karaokeAdmin.post('/sync', async (c) => {
   await liveStub(c.env).publish({ karaoke: state });
   return c.json(state);
 });
-
-/** Pública, solo para el plan B de /cum (sin WebSocket): lo último que sincronicé. */
-export const publicKaraoke = new Hono<AppEnv>();
-
-publicKaraoke.get('/', async (c) => {
-  c.header('Cache-Control', 'no-store');
-  c.header('X-Robots-Tag', 'noindex');
-  return c.json<KaraokeState>(await liveStub(c.env).karaoke());
-});

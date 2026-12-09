@@ -17,6 +17,12 @@ describe('parseLiveMessage', () => {
     expect(parseLiveMessage(JSON.stringify({ type: 'snapshot', ...shared }))).toEqual(shared);
   });
 
+  it('lee la versión desplegada solo de la foto completa', () => {
+    expect(parseLiveMessage(JSON.stringify({ type: 'snapshot', build: 'abc123', ...shared }))).toEqual({ ...shared, build: 'abc123' });
+    expect(parseLiveMessage(JSON.stringify({ type: 'snapshot', build: 3, ...shared }))).toEqual(shared);
+    expect(parseLiveMessage(JSON.stringify({ type: 'update', build: 'abc123', board: { cells: 'a' } }))).toEqual({ board: { cells: 'a' } });
+  });
+
   it('lee una actualización con solo un pedazo', () => {
     expect(parseLiveMessage(JSON.stringify({ type: 'update', board: { cells: 'a' } }))).toEqual({ board: { cells: 'a' } });
   });

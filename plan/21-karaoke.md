@@ -19,8 +19,8 @@ playlist completa.
   storage del objeto) y llega a todos por el WebSocket que la página ya tiene abierto: al conectarse en la foto
   completa, y al tiro cuando sincronizo. Para los invitados no hay ni una llamada extra. Si el objeto se
   pierde, el karaoke queda vacío hasta la próxima sincronización.
-- Solo en el plan B (sin WebSocket), la actividad pide `GET /api/public/cumple/karaoke`, que lee del objeto, cada
-  30 s mientras está en pantalla, igual que las demás.
+- ~~Solo en el plan B (sin WebSocket), la actividad pide `GET /api/public/cumple/karaoke`, que lee del objeto, cada
+  30 s mientras está en pantalla, igual que las demás.~~ Se sacó el 2026-12-09: ya nada hace polling.
 - **La playlist va en el código** (`KARAOKE_PLAYLIST_ID` en `src/shared/karaoke.ts`), como `BIRTHDAY`. Es
   pública de todas formas: el link sale en la página.
 - **La API key es un secreto** (`YOUTUBE_API_KEY`), restringida en Google Cloud a "YouTube Data API v3".
@@ -36,7 +36,7 @@ playlist completa.
 
 - `POST /api/cumple/karaoke/sync` (dueña) → `{ songs: [{ videoId, title, channel, addedAt }], total, syncedAt }`;
   503 si falta configurar, 502 si YouTube falla.
-- `GET /api/public/cumple/karaoke` → lo mismo, lo último sincronizado (solo plan B).
+- ~~`GET /api/public/cumple/karaoke`~~: se sacó con el plan B el 2026-12-09 (ver [20](20-cumple-en-vivo.md)).
 
 ## Pasos
 

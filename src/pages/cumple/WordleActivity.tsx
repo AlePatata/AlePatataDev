@@ -34,7 +34,7 @@ const KEYS = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
 const time = (ms: number) =>
   new Date(ms).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit' });
 
-export function WordleActivity({ live, poll }: { live: Stamped<LiveWordle> | undefined; poll: boolean }) {
+export function WordleActivity({ live }: { live: Stamped<LiveWordle> | undefined }) {
   const [own, setOwn] = useState<Stamped<WordleState>>();
   const [loadError, setLoadError] = useState<string>();
   const [typed, setTyped] = useState('');
@@ -65,7 +65,6 @@ export function WordleActivity({ live, poll }: { live: Stamped<LiveWordle> | und
         },
         (e) => setLoadError(e.message),
       ),
-    poll,
   );
   const loadedDate = own?.value.date;
   const loadedLength = own?.value.length;

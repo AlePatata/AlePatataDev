@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import type { LiveMessage, LiveShared } from '../shared/cumpleLive';
-import { EMPTY_KARAOKE, type KaraokeState } from '../shared/karaoke';
+import { EMPTY_KARAOKE } from '../shared/karaoke';
 import type { Secrets } from './auth';
 import { boardCells, loadCloud } from './cumple';
 import { MAX_CONNECTIONS, nextChileMidnight } from './cumpleLiveLogic';
@@ -28,7 +28,7 @@ export class CumpleLive extends DurableObject<Env & Secrets> {
     const snapshot = await this.current();
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
-    server.send(JSON.stringify({ type: 'snapshot', ...snapshot } satisfies LiveMessage));
+    server.send(JSON.stringify({ type: 'snapshot', build: __BUILD_ID__, ...snapshot } satisfies LiveMessage));
     await this.scheduleMidnight();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -51,11 +51,6 @@ export class CumpleLive extends DurableObject<Env & Secrets> {
   /** Lee de D1 los pedazos que cambiaron y los reparte (RPC desde el Worker). */
   async refresh(kinds: LiveKind[]): Promise<void> {
     await this.publish(await this.load(kinds));
-  }
-
-  /** El karaoke guardado, para el plan B de /cum (RPC desde el Worker). */
-  async karaoke(): Promise<KaraokeState> {
-    return (await this.stored()).karaoke;
   }
 
   async alarm(): Promise<void> {

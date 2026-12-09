@@ -1,10 +1,10 @@
-import { Cake, Send } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Cake, RefreshCw, Send } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { feel } from '../cats/catBus';
 import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
 import { cumpleApi } from './cumple/api';
-import { stamp, useActivityLoad, useCumpleLive, useOnScreen, type LiveStatus, type Stamped } from './cumple/useCumpleLive';
+import { stamp, useActivityLoad, useCumpleLive, type LiveStatus, type Stamped } from './cumple/useCumpleLive';
 import { KaraokeActivity } from './cumple/KaraokeActivity';
 import { PizarraActivity } from './cumple/PizarraActivity';
 import { WordleActivity } from './cumple/WordleActivity';
@@ -34,9 +34,8 @@ function usePageMeta() {
 
 export default function Cumple() {
   usePageMeta();
-  // Una sola conexión para las tres actividades (plan/20-cumple-en-vivo.md)
-  const { live, status } = useCumpleLive();
-  const fallback = status === 'fallback';
+  // Una sola conexión para todas las actividades (plan/20-cumple-en-vivo.md): nada se pregunta cada tanto
+  const { live, status, retry } = useCumpleLive();
   return (
     <Layout>
       <div className="w-full max-w-3xl mx-auto px-4 py-8 space-y-8">
@@ -46,26 +45,19 @@ export default function Cumple() {
             <h2 id="actividades" className="text-xl font-bold text-ink">
               Actividades
             </h2>
-            <LiveBadge status={status} />
+            <LiveBadge status={status} retry={retry} />
           </div>
-          <Slot>{(onScreen) => <WordleActivity live={live.wordle} poll={fallback && onScreen} />}</Slot>
-          <Slot>{(onScreen) => <WordCloudActivity live={live.cloud} poll={fallback && onScreen} />}</Slot>
-          <Slot>{(onScreen) => <PizarraActivity live={live.board} poll={fallback && onScreen} />}</Slot>
-          <Slot>{(onScreen) => <KaraokeActivity live={live.karaoke} poll={fallback && onScreen} />}</Slot>
+          <WordleActivity live={live.wordle} />
+          <WordCloudActivity live={live.cloud} />
+          <PizarraActivity live={live.board} />
+          <KaraokeActivity live={live.karaoke} />
         </section>
       </div>
     </Layout>
   );
 }
 
-/** Envuelve una actividad para saber si está en pantalla (el plan B solo pregunta por esas). */
-function Slot({ children }: { children: (onScreen: boolean) => ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const onScreen = useOnScreen(ref);
-  return <div ref={ref}>{children(onScreen)}</div>;
-}
-
-function LiveBadge({ status }: { status: LiveStatus }) {
+function LiveBadge({ status, retry }: { status: LiveStatus; retry: () => void }) {
   if (status === 'connecting') return null;
   if (status === 'live') {
     return (
@@ -75,10 +67,22 @@ function LiveBadge({ status }: { status: LiveStatus }) {
       </span>
     );
   }
+  if (status === 'reconnecting') {
+    return (
+      <span className="text-xs text-ink-faint" role="status">
+        Reconectando…
+      </span>
+    );
+  }
+  // Sin conexión no se pregunta solo: lo que cambie llega al volver a conectarse
   return (
-    <span className="text-xs text-ink-faint" role="status">
-      Reconectando…
-    </span>
+    <button
+      type="button"
+      onClick={retry}
+      className="min-h-10 -my-2 px-3 flex items-center gap-1.5 rounded-full text-xs text-ink-muted hover:text-accent hover:bg-soft"
+    >
+      <RefreshCw size={14} aria-hidden="true" /> Sin conexión · Reintentar
+    </button>
   );
 }
 
@@ -141,7 +145,7 @@ function Countdown() {
   );
 }
 
-function WordCloudActivity({ live, poll }: { live: Stamped<LiveCloud> | undefined; poll: boolean }) {
+function WordCloudActivity({ live }: { live: Stamped<LiveCloud> | undefined }) {
   const [own, setOwn] = useState<Stamped<CumpleState>>();
   const [loadError, setLoadError] = useState<string>();
   const [word, setWord] = useState('');
@@ -158,7 +162,6 @@ function WordCloudActivity({ live, poll }: { live: Stamped<LiveCloud> | undefine
         },
         (e) => setLoadError(e.message),
       ),
-    poll,
   );
   const loaded = !!own;
   const questionId = own?.value.question?.id;

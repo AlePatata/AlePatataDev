@@ -12,7 +12,7 @@ import { newest, stamp, useActivityLoad, type Stamped } from './useCumpleLive';
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
 
-export function PizarraActivity({ live, poll }: { live: Stamped<LiveBoard> | undefined; poll: boolean }) {
+export function PizarraActivity({ live }: { live: Stamped<LiveBoard> | undefined }) {
   const [own, setOwn] = useState<Stamped<LiveBoard>>();
   const [readyAt, setReadyAt] = useState(0);
   const [loadError, setLoadError] = useState<string>();
@@ -38,7 +38,6 @@ export function PizarraActivity({ live, poll }: { live: Stamped<LiveBoard> | und
         },
         (e) => setLoadError(e.message),
       ),
-    poll,
   );
   // Las casillas, de lo más nuevo: lo que llegó en vivo o la respuesta a mi propio cuadrito
   const cells = newest(live, own)?.cells;

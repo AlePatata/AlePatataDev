@@ -1,6 +1,5 @@
 import { ExternalLink, MicVocal, Music } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { LIVE } from '../../shared/cumpleLive';
 import {
   KARAOKE_PLAYLIST_ID,
   addedAgo,
@@ -10,33 +9,15 @@ import {
   type KaraokeSong,
   type KaraokeState,
 } from '../../shared/karaoke';
-import { cumpleApi, startPolling } from './api';
-import { newest, stamp, type Stamped } from './useCumpleLive';
+import type { Stamped } from './useCumpleLive';
 
 // Lista del karaoke, sincronizada desde Ajustes con una playlist de YouTube (plan/21-karaoke.md)
 
 const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
 
-/** Llega por el WebSocket; solo en el plan B (sin conexión en vivo) se pide por HTTP. */
-export function KaraokeActivity({ live, poll }: { live: Stamped<KaraokeState> | undefined; poll: boolean }) {
-  const [own, setOwn] = useState<Stamped<KaraokeState>>();
-  const [error, setError] = useState<string>();
+/** Llega solo por el WebSocket (no se pide por HTTP). */
+export function KaraokeActivity({ live }: { live: Stamped<KaraokeState> | undefined }) {
   const [now, setNow] = useState(Date.now);
-
-  useEffect(() => {
-    if (!poll) return;
-    return startPolling(
-      () =>
-        cumpleApi<KaraokeState>('/karaoke').then(
-          (s) => {
-            setOwn(stamp(s));
-            setError(undefined);
-          },
-          (e) => setError(e.message),
-        ),
-      LIVE.fallbackPollMs,
-    );
-  }, [poll]);
 
   // Para que "hace 5 min" no se quede pegado
   useEffect(() => {
@@ -44,7 +25,7 @@ export function KaraokeActivity({ live, poll }: { live: Stamped<KaraokeState> | 
     return () => clearInterval(timer);
   }, []);
 
-  const state = newest(live, own);
+  const state = live?.value;
   const ready = !!KARAOKE_PLAYLIST_ID && !!state?.syncedAt;
 
   return (
@@ -57,7 +38,7 @@ export function KaraokeActivity({ live, poll }: { live: Stamped<KaraokeState> | 
         <p className="text-[11px] leading-snug text-ink-faint">Las últimas canciones agregadas a la playlist.</p>
       </div>
 
-      {!state && !error ? (
+      {!state ? (
         <p className="text-sm text-ink-muted text-center">Cargando…</p>
       ) : !ready ? (
         <p className="text-sm text-ink-muted text-center">La playlist todavía no está lista. ¡Vuelve más cerca del día! 🎤</p>
@@ -70,7 +51,6 @@ export function KaraokeActivity({ live, poll }: { live: Stamped<KaraokeState> | 
       ) : (
         <p className="text-sm text-ink-muted text-center">Todavía no hay canciones. ¡Agrega la primera! 🎶</p>
       )}
-      {error && <p className="text-sm text-danger bg-danger-soft rounded-lg px-3 py-2">{error}</p>}
       {KARAOKE_PLAYLIST_ID && (
         <a
           href={playlistUrl(KARAOKE_PLAYLIST_ID)}

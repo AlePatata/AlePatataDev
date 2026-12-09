@@ -1,6 +1,6 @@
 // Lógica pura de /cum en vivo (plan/20-cumple-en-vivo.md)
 
-/** Máximo de conexiones abiertas a la vez en el objeto; pasado eso la página cae al plan B. */
+/** Máximo de conexiones abiertas a la vez en el objeto; pasado eso la página muestra "Sin conexión". */
 export const MAX_CONNECTIONS = 500;
 
 /**

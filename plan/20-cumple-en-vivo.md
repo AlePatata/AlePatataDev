@@ -67,10 +67,8 @@ conectados. Se termina el polling, y además todo aparece al instante en vez de 
   - Wordle: el ranking (≤10 filas) y el conteo, solo cuando alguien lo resuelve o pone su nombre.
 - **Límites contra abuso:** un límite por IP para abrir conexiones (`CUMPLE_LIVE_LIMIT`, 60 por minuto,
   holgado por el wifi compartido) y un máximo de conexiones en el objeto (500); pasado eso, la conexión
-  se rechaza y la página cae al plan B.
-- **Plan B sin WebSocket:** si no logra conectarse (navegador raro, red que bloquea WebSockets, objeto
-  lleno), la página vuelve a preguntar por HTTP, pero **cada 30 s** y solo la actividad que está en
-  pantalla (`IntersectionObserver`). Con las lecturas de 1 fila de la pizarra y el resto, eso aguanta.
+  se rechaza y la página muestra "Sin conexión" (ver abajo).
+- ~~Plan B sin WebSocket: polling cada 30 s~~ (sacado el 2026-12-09, ver "Sin polling" abajo).
 - **Ajustes → Cum** deja de recargar cada 5 s: se conecta al mismo WebSocket y recarga su lista cuando
   llega un pedazo `cloud` o `wordle`.
 - **Sin dependencias nuevas:** WebSocket del navegador y Durable Objects del runtime. En desarrollo
@@ -92,7 +90,7 @@ Los mensajes que el objeto manda a los celulares no se cobran.
 src/shared/cumpleLive.ts         tipos de los mensajes (snapshot y pedazos)
 src/worker/cumpleLive.ts         clase CumpleLive (Durable Object) y la ruta GET /api/public/cumple/live
 src/worker/cumpleLiveLogic.ts    puro y testeado: parsear mensajes, espera de reconexión, próxima medianoche en Chile
-src/pages/cumple/useCumpleLive.ts  hook: conectar, reconectar, ping, plan B
+src/pages/cumple/useCumpleLive.ts  hook: conectar, reconectar, ping, recargar si la versión es vieja
 src/worker/index.ts              exporta la clase (el runtime la busca en el entry)
 wrangler.jsonc                   binding CUMPLE_LIVE, migración del objeto (new_sqlite_classes) y CUMPLE_LIVE_LIMIT
 ```
@@ -139,3 +137,21 @@ pizarra, palabra del día, borrar del ranking) hacen lo mismo.
 9. [ ] Confirmar que la migración `0013_cumple_board.sql` ya está aplicada en producción (de 2026-12-02).
 10. [ ] Merge y deploy; probar con varios celulares y revisar en Cloudflare requests del Worker, del
     objeto y lecturas de D1 (`npx wrangler d1 insights datita`).
+
+## Sin polling (2026-12-09)
+
+Entre el 6 y el 8 de diciembre el Worker recibió ~4.500 requests por hora, día y noche (~108 mil al día, sobre
+las 100 mil gratis). `wrangler d1 insights` mostró que eran la nube y la pizarra cada 4 s y el Wordle cada 8 s:
+**dos pestañas con el código de antes del WebSocket** (una SPA no se recarga sola), visibles por dos días.
+El `/cum` en vivo no tenía la culpa, pero podía pasar de nuevo. Cambios:
+
+- **Nada pregunta cada tanto.** Se sacó el plan B por HTTP (y `GET /api/public/cumple/karaoke`). Sin socket,
+  la página dice "Sin conexión · Reintentar" y sigue intentando conectarse (hasta cada 60 s), **solo con la
+  pestaña a la vista**; al conectarse, la foto completa trae todo. Lo propio de cada navegador se pide una
+  vez al abrir y después cambia solo con lo que hace ese navegador.
+- **Versión en la foto.** El `snapshot` trae `build` (`__BUILD_ID__`, el mismo en la página y el Worker,
+  definido en `vite.config.ts`). Un deploy corta las conexiones; al reconectarse, una pestaña con otra
+  versión se recarga sola (una vez por versión, con `sessionStorage`, para no entrar en loop).
+- Las pestañas viejas que ya existen no se pueden arreglar desde el código: si vuelve a pasar, basta con
+  cerrarlas (o una regla del WAF que bloquee `/api/public/cumple/*` sin WebSocket).
+

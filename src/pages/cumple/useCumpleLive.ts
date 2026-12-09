@@ -1,11 +1,27 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LIVE, parseLiveMessage, reconnectDelay, type LiveShared } from '../../shared/cumpleLive';
-import { startPolling } from './api';
 
 // /cum en vivo (plan/20-cumple-en-vivo.md): un WebSocket por página que recibe lo que cambia para todos.
+// No hay polling: si no hay conexión, la página no pregunta nada hasta que vuelve a conectarse.
 
-/** `fallback` = no logra conectarse y las actividades vuelven a preguntar por HTTP, lento. */
-export type LiveStatus = 'connecting' | 'live' | 'reconnecting' | 'fallback';
+/** `offline` = varios intentos fallidos; se sigue intentando, más lento y solo con la pestaña a la vista. */
+export type LiveStatus = 'connecting' | 'live' | 'reconnecting' | 'offline';
+
+/**
+ * Si el servidor ya tiene otra versión, esta pestaña quedó con código viejo (una SPA abierta por días no se
+ * recarga sola): se recarga una vez. Si después de recargar sigue distinta, no insiste.
+ */
+function reloadIfStale(build: string | undefined) {
+  if (!build || build === __BUILD_ID__) return;
+  const key = `cumple-reloaded-for-${build}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    return; // Sin sessionStorage no hay cómo evitar un loop
+  }
+  location.reload();
+}
 
 /** Un dato con cuándo llegó (ms), para mostrar el más nuevo entre lo que llegó en vivo y por HTTP. */
 export interface Stamped<T> {
@@ -22,9 +38,10 @@ export function newest<T>(a: Stamped<T> | undefined, b: Stamped<T> | undefined):
 
 export type LiveSlices = { [K in keyof LiveShared]?: Stamped<LiveShared[K]> };
 
-export function useCumpleLive(): { live: LiveSlices; status: LiveStatus } {
+export function useCumpleLive(): { live: LiveSlices; status: LiveStatus; retry: () => void } {
   const [live, setLive] = useState<LiveSlices>({});
   const [status, setStatus] = useState<LiveStatus>('connecting');
+  const retryRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     let ws: WebSocket | null = null;
@@ -33,16 +50,19 @@ export function useCumpleLive(): { live: LiveSlices; status: LiveStatus } {
     let retry: ReturnType<typeof setTimeout> | undefined;
     let pong: ReturnType<typeof setTimeout> | undefined;
     const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/public/cumple/live`;
+    const visible = () => document.visibilityState === 'visible';
 
     function scheduleRetry() {
       if (stopped) return;
-      setStatus(attempt + 1 >= LIVE.fallbackAfter ? 'fallback' : 'reconnecting');
+      setStatus(attempt + 1 >= LIVE.offlineAfter ? 'offline' : 'reconnecting');
       clearTimeout(retry);
-      retry = setTimeout(connect, reconnectDelay(attempt++, Math.random()));
+      // Con la pestaña escondida no se reintenta: se vuelve a conectar al mirarla (`onVisible`)
+      if (visible()) retry = setTimeout(connect, reconnectDelay(attempt++, Math.random()));
     }
 
     function connect() {
       clearTimeout(retry);
+      if (stopped || ws) return;
       let socket: WebSocket;
       try {
         socket = new WebSocket(url);
@@ -58,6 +78,7 @@ export function useCumpleLive(): { live: LiveSlices; status: LiveStatus } {
         if (e.data === 'pong') return clearTimeout(pong);
         const m = parseLiveMessage(e.data);
         if (!m) return;
+        reloadIfStale(m.build);
         const at = Date.now();
         setLive((prev) => ({
           ...prev,
@@ -85,11 +106,16 @@ export function useCumpleLive(): { live: LiveSlices; status: LiveStatus } {
     }
 
     function onVisible() {
-      if (document.visibilityState !== 'visible') return;
+      if (!visible()) return;
       if (ws) ping();
       else connect();
     }
 
+    retryRef.current = () => {
+      attempt = 0;
+      setStatus('reconnecting');
+      connect();
+    };
     connect();
     const pinger = setInterval(ping, LIVE.pingMs);
     document.addEventListener('visibilitychange', onVisible);
@@ -105,14 +131,15 @@ export function useCumpleLive(): { live: LiveSlices; status: LiveStatus } {
     };
   }, []);
 
-  return { live, status };
+  const retry = useCallback(() => retryRef.current(), []);
+  return { live, status, retry };
 }
 
 /**
- * Lo propio de cada actividad por HTTP: se carga al abrir y, en el plan B, cada `LIVE.fallbackPollMs`
- * mientras se vea. Devuelve una función para recargar (p. ej. si cambió la pregunta o el día).
+ * Lo propio de cada actividad por HTTP: se carga una vez al abrir (después cambia solo con lo que hace este
+ * navegador). Devuelve una función para recargar (p. ej. si cambió la pregunta o el día).
  */
-export function useActivityLoad(load: () => Promise<void>, poll: boolean): () => void {
+export function useActivityLoad(load: () => Promise<void>): () => void {
   const ref = useRef(load);
   useEffect(() => {
     ref.current = load;
@@ -120,19 +147,5 @@ export function useActivityLoad(load: () => Promise<void>, poll: boolean): () =>
   useEffect(() => {
     void ref.current();
   }, []);
-  useEffect(() => (poll ? startPolling(() => void ref.current(), LIVE.fallbackPollMs) : undefined), [poll]);
   return useCallback(() => void ref.current(), []);
-}
-
-/** Si el elemento está (cerca de estar) en pantalla. */
-export function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
-  const [onScreen, setOnScreen] = useState(true);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '200px' });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref]);
-  return onScreen;
 }

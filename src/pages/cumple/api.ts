@@ -36,15 +36,3 @@ export async function cumpleApi<T>(path: string, body?: unknown): Promise<T> {
   if (!res.ok) throw new CumpleError(data?.error ?? `Error ${res.status}`, data);
   return data as T;
 }
-
-/** Llama a `load` ahora, cada `ms` y al volver a la pestaña, solo mientras se ve. */
-export function startPolling(load: () => void, ms: number): () => void {
-  const tick = () => document.visibilityState === 'visible' && load();
-  tick();
-  const timer = setInterval(tick, ms);
-  document.addEventListener('visibilitychange', tick);
-  return () => {
-    clearInterval(timer);
-    document.removeEventListener('visibilitychange', tick);
-  };
-}
