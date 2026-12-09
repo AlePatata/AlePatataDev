@@ -53,6 +53,7 @@ comparto con mi pololo.
 | [19-wordle.md](19-wordle.md) | Wordle diario del cumple: palabra por día desde Ajustes y ranking por hora |
 | [20-cumple-en-vivo.md](20-cumple-en-vivo.md) | `/cum` en vivo con WebSockets y un Durable Object, en vez de polling |
 | [21-karaoke.md](21-karaoke.md) | Lista del karaoke en `/cum`, leída de una playlist de YouTube |
+| [22-regalos.md](22-regalos.md) | Lista de regalos en `/cum`: reservar el que vas a regalar y sugerir ideas anónimas |
 
 ## Estado
 
