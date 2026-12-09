@@ -52,7 +52,7 @@ cumple_gifts (id, name, note, url, image_url, price, suggested_by, claimed_by, c
 ## Pasos
 
 1. [x] Plan.
-2. [ ] Migración, lógica pura con tests, API y pedazo `gifts` en vivo.
-3. [ ] Actividad en `/cum`.
-4. [ ] Ajustes → Cum.
+2. [x] Migración, lógica pura con tests, API y pedazo `gifts` en vivo.
+3. [x] Actividad en `/cum`.
+4. [x] Ajustes → Cum.
 5. [ ] Aplicar la migración en producción y cargar la lista.

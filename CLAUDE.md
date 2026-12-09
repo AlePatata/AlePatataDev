@@ -144,6 +144,11 @@ The fourth is the karaoke list (see `plan/21-karaoke.md`): the latest songs adde
 when the owner presses Sincronizar in Ajustes → Cum; the result never touches D1: it is stored in the `CumpleLive`
 object as the `karaoke` live piece and reaches guests over the socket. Parsing and ordering are the pure, tested
 `karaokeLogic.ts`.
+The fifth is the gift list (see `plan/22-regalos.md`, `src/worker/cumpleGifts.ts`): the owner manages gifts in
+Ajustes → Cum (reusing `/api/wishlist/preview`); guests claim the one they'll give ("Yo lo regalo", atomic
+`UPDATE … WHERE claimed_by IS NULL`) and post anonymous suggestions, both keyed by the browser id. Who claimed or
+suggested never leaves the Worker (`publicGifts` in the pure, tested `cumpleGiftsLogic.ts`), not even to the
+owner; `CUMPLE_GIFT_LIMIT` rate-limits per IP. The list travels as the `gifts` live piece.
 **Live updates, no polling** (see `plan/20-cumple-en-vivo.md`): polling burned D1's free daily reads once, so
 `/cum` and Ajustes → Cum open one WebSocket (`useCumpleLive`) to the `CumpleLive` Durable Object
 (`src/worker/cumpleLive.ts`, binding `CUMPLE_LIVE`, one instance, Hibernation API). It only carries what is the
