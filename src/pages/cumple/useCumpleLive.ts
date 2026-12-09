@@ -86,6 +86,7 @@ export function useCumpleLive(): { live: LiveSlices; status: LiveStatus; retry: 
           ...(m.board && { board: { value: m.board, at } }),
           ...(m.wordle && { wordle: { value: m.wordle, at } }),
           ...(m.karaoke && { karaoke: { value: m.karaoke, at } }),
+          ...(m.gifts && { gifts: { value: m.gifts, at } }),
         }));
       };
       socket.onclose = () => {

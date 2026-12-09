@@ -10,6 +10,9 @@ const shared: LiveShared = {
     total: 1,
     syncedAt: '2026-12-02T20:00:00Z',
   },
+  gifts: {
+    gifts: [{ id: 1, name: 'Un libro', note: null, url: null, imageUrl: null, price: 15000, suggested: false, claimed: true }],
+  },
 };
 
 describe('parseLiveMessage', () => {

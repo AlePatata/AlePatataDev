@@ -1,4 +1,5 @@
 import type { CloudWord, PublicQuestion } from './cumple';
+import type { LiveGifts } from './cumpleGifts';
 import type { WordleRank } from './cumpleWordle';
 import type { KaraokeState } from './karaoke';
 
@@ -30,6 +31,8 @@ export interface LiveShared {
   wordle: LiveWordle;
   /** No sale de D1: lo guarda el objeto cuando sincronizo la playlist (plan/21-karaoke.md). */
   karaoke: KaraokeState;
+  /** La lista de regalos (plan/22-regalos.md). */
+  gifts: LiveGifts;
 }
 
 /**
@@ -63,6 +66,7 @@ const isWordle = (v: unknown): v is LiveWordle =>
   typeof v.length === 'number' &&
   Array.isArray(v.leaderboard) &&
   typeof v.solvers === 'number';
+const isGifts = (v: unknown): v is LiveGifts => isObject(v) && Array.isArray(v.gifts);
 const isKaraoke = (v: unknown): v is KaraokeState =>
   isObject(v) &&
   Array.isArray(v.songs) &&
@@ -84,7 +88,8 @@ export function parseLiveMessage(text: unknown): LiveUpdate | null {
   if (isBoard(data.board)) out.board = data.board;
   if (isWordle(data.wordle)) out.wordle = data.wordle;
   if (isKaraoke(data.karaoke)) out.karaoke = data.karaoke;
-  if (data.type === 'snapshot' && !(out.cloud && out.board && out.wordle && out.karaoke)) return null;
+  if (isGifts(data.gifts)) out.gifts = data.gifts;
+  if (data.type === 'snapshot' && !(out.cloud && out.board && out.wordle && out.karaoke && out.gifts)) return null;
   if (data.type === 'snapshot' && typeof data.build === 'string' && data.build) out.build = data.build;
   return Object.keys(out).length ? out : null;
 }

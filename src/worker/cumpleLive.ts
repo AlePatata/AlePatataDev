@@ -3,6 +3,7 @@ import type { LiveMessage, LiveShared } from '../shared/cumpleLive';
 import { EMPTY_KARAOKE } from '../shared/karaoke';
 import type { Secrets } from './auth';
 import { boardCells, loadCloud } from './cumple';
+import { loadGifts } from './cumpleGifts';
 import { MAX_CONNECTIONS, nextChileMidnight } from './cumpleLiveLogic';
 import { loadLiveWordle } from './cumpleWordle';
 import { todayInChile } from './db';
@@ -85,23 +86,29 @@ export class CumpleLive extends DurableObject<Env & Secrets> {
   private async stored(): Promise<LiveShared> {
     this.shared ??= await this.ctx.storage.get<LiveShared>('shared');
     if (!this.shared) {
-      this.shared = { ...(await this.load(['cloud', 'board', 'wordle'])), karaoke: EMPTY_KARAOKE } as LiveShared;
+      this.shared = { ...(await this.load(['cloud', 'board', 'wordle', 'gifts'])), karaoke: EMPTY_KARAOKE } as LiveShared;
       await this.ctx.storage.put('shared', this.shared);
     }
     // Fotos guardadas antes de que existiera el karaoke
     this.shared.karaoke ??= EMPTY_KARAOKE;
+    // …o la lista de regalos
+    if (!this.shared.gifts) {
+      this.shared.gifts = (await this.load(['gifts'])).gifts!;
+      await this.ctx.storage.put('shared', this.shared);
+    }
     return this.shared;
   }
 
-  /** Lee de D1 la nube, la pizarra o el Wordle (el karaoke no se lee de aquí). */
+  /** Lee de D1 la nube, la pizarra, el Wordle o los regalos (el karaoke no se lee de aquí). */
   private async load(kinds: LiveKind[]): Promise<Partial<LiveShared>> {
     const db = this.env.DB;
-    const [cloud, cells, wordle] = await Promise.all([
+    const [cloud, cells, wordle, gifts] = await Promise.all([
       kinds.includes('cloud') ? loadCloud(db) : undefined,
       kinds.includes('board') ? boardCells(db) : undefined,
       kinds.includes('wordle') ? loadLiveWordle(db, todayInChile()) : undefined,
+      kinds.includes('gifts') ? loadGifts(db) : undefined,
     ]);
-    return { ...(cloud && { cloud }), ...(cells !== undefined && { board: { cells } }), ...(wordle && { wordle }) };
+    return { ...(cloud && { cloud }), ...(cells !== undefined && { board: { cells } }), ...(wordle && { wordle }), ...(gifts && { gifts }) };
   }
 
   private async scheduleMidnight(): Promise<void> {

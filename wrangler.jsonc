@@ -39,7 +39,9 @@
 		// Intentos del Wordle del cumple; también holgado por el wifi compartido (plan/19-wordle.md)
 		{ "name": "CUMPLE_WORDLE_LIMIT", "namespace_id": "1604", "simple": { "limit": 120, "period": 60 } },
 		// Conexiones al WebSocket de /cum en vivo; holgado por el wifi compartido (plan/20-cumple-en-vivo.md)
-		{ "name": "CUMPLE_LIVE_LIMIT", "namespace_id": "1605", "simple": { "limit": 60, "period": 60 } }
+		{ "name": "CUMPLE_LIVE_LIMIT", "namespace_id": "1605", "simple": { "limit": 60, "period": 60 } },
+		// Reservar y sugerir regalos en /cum (plan/22-regalos.md)
+		{ "name": "CUMPLE_GIFT_LIMIT", "namespace_id": "1606", "simple": { "limit": 30, "period": 60 } }
 	],
 	// /cum en vivo: una sola instancia reparte los cambios a todos por WebSocket (plan/20-cumple-en-vivo.md).
 	// El plan gratis solo permite objetos con SQLite

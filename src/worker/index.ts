@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { requireAuth, type AppEnv, type Secrets } from './auth';
 import { cats, publicCats } from './cats';
 import { cumpleAdmin, publicCumple } from './cumple';
+import { giftsAdmin, publicGiftsRoutes } from './cumpleGifts';
 import { cumpleWordleAdmin, publicCumpleWordle } from './cumpleWordle';
 import { categories, rules } from './categories';
 import { settings, summary, trends } from './dashboard';
@@ -42,6 +43,8 @@ app.get('/public/cumple/live', async (c) => {
   return liveStub(c.env).fetch(c.req.raw);
 });
 app.route('/public/cumple/wordle', publicCumpleWordle);
+// La lista de regalos: reservar y sugerir, sin cuenta (plan/22-regalos.md)
+app.route('/public/cumple/gifts', publicGiftsRoutes);
 app.route('/public/cumple', publicCumple);
 
 app.use('*', requireAuth);
@@ -59,6 +62,7 @@ app.route('/hobbies', hobbiesAdmin);
 app.route('/cats', cats);
 app.route('/cumple/wordles', cumpleWordleAdmin);
 app.route('/cumple/karaoke', karaokeAdmin);
+app.route('/cumple/gifts', giftsAdmin);
 app.route('/cumple', cumpleAdmin);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
