@@ -5,6 +5,7 @@ import { Layout } from '../components/Layout';
 import { WordCloud } from '../components/WordCloud';
 import { cumpleApi } from './cumple/api';
 import { stamp, useActivityLoad, useCumpleLive, type LiveStatus, type Stamped } from './cumple/useCumpleLive';
+import { GiftsActivity } from './cumple/GiftsActivity';
 import { KaraokeActivity } from './cumple/KaraokeActivity';
 import { PizarraActivity } from './cumple/PizarraActivity';
 import { WordleActivity } from './cumple/WordleActivity';
@@ -51,6 +52,7 @@ export default function Cumple() {
           <WordCloudActivity live={live.cloud} />
           <PizarraActivity live={live.board} />
           <KaraokeActivity live={live.karaoke} />
+          <GiftsActivity live={live.gifts} />
         </section>
       </div>
     </Layout>

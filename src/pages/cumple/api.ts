@@ -24,9 +24,10 @@ export class CumpleError extends Error {
   }
 }
 
-export async function cumpleApi<T>(path: string, body?: unknown): Promise<T> {
+/** GET sin `body`, POST con `body`, o el método que se pida (p. ej. DELETE). */
+export async function cumpleApi<T>(path: string, body?: unknown, method?: 'DELETE'): Promise<T> {
   const res = await fetch(`/api/public/cumple${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
+    method: method ?? (body === undefined ? 'GET' : 'POST'),
     headers: { 'X-Cumple-Voter': voter, ...(body !== undefined && { 'content-type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
