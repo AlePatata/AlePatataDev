@@ -35,9 +35,9 @@ export function bearerToken(header: string | undefined): string | null {
   return match ? match[1].toLowerCase() : null;
 }
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isOptionalText = (v: unknown, max: number) => v === undefined || v === null || (typeof v === 'string' && v.length <= max);
-const isRequiredText = (v: unknown, max: number) => typeof v === 'string' && v.trim() !== '' && v.length <= max;
+export const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const isOptionalText = (v: unknown, max: number) => v === undefined || v === null || (typeof v === 'string' && v.length <= max);
+export const isRequiredText = (v: unknown, max: number) => typeof v === 'string' && v.trim() !== '' && v.length <= max;
 // Solo links http(s) públicos: un `javascript:` en un href sería un XSS
 const isOptionalUrl = (v: unknown) => v === undefined || v === null || v === '' || (typeof v === 'string' && v.length <= L.maxUrl && isSafePublicUrl(v.trim()));
 

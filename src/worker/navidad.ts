@@ -12,6 +12,7 @@ import {
 import type { ProductMeta } from '../shared/wishlist';
 import type { AppEnv } from './auth';
 import { bearerToken, christmasToken, cleanText, passwordMatches, safeEqual, validateChristmasItem, validateList } from './navidadLogic';
+import { torneo } from './torneo';
 import { readProductMeta } from './wishlist';
 import { isSafePublicUrl } from './wishlistLogic';
 
@@ -172,3 +173,6 @@ publicNavidad.post('/preview', async (c) => {
   if (!isSafePublicUrl(url)) return c.json({ error: 'El link no es válido' }, 400);
   return c.json<ProductMeta>(await readProductMeta(url));
 });
+
+/** El torneo familiar (plan/23-torneo.md), detrás de la misma contraseña. */
+publicNavidad.route('/torneo', torneo);
