@@ -39,6 +39,8 @@ tres vistas:
   cargar al volver a la pestaña si pasaron más de 30 s. Cada carga es un `batch` de 4 consultas chicas.
 - **Validación pura y testeada** (`torneoLogic.ts`): textos con largo máximo, puntos enteros entre
   −10 000 y 10 000, semillas sin equipos repetidos. Topes: 16 equipos, 40 actividades.
+- En el celular la final y el campeón quedan fuera de la pantalla (scroll de lado), así que arriba de las
+  llaves se muestra "Campeón: …" cuando lo hay, o una pista para deslizar.
 - El dibujo de las llaves es CSS a mano (columnas con flex y líneas con bordes), con scroll de lado en el
   celular: en 360 px no caben cuatro columnas.
 
@@ -66,6 +68,6 @@ tournament_bracket (id = 1, title, prize, seeds, winners)  -- seeds y winners en
 ## Pasos
 
 1. [x] Plan.
-2. [ ] Migración `0015_tournament.sql`, lógica pura con tests (`shared/torneo.ts`, `worker/torneoLogic.ts`) y API.
-3. [ ] Pestaña Torneo en `/navidad`: puntajes, actividades y llaves.
+2. [x] Migración `0015_tournament.sql`, lógica pura con tests (`shared/torneo.ts`, `worker/torneoLogic.ts`) y API.
+3. [x] Pestaña Torneo en `/navidad`: puntajes, actividades y llaves.
 4. [ ] Aplicar la migración en producción antes de mergear.

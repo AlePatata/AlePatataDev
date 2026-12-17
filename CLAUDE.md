@@ -117,6 +117,12 @@ portfolio navbar) with the family's Christmas wishlists. It is not behind Access
 `NAVIDAD_LOGIN_LIMIT` binding) returns `HMAC(FAMILY_PASSWORD, "navidad")` as a bearer token; anyone with
 it can add, edit and delete people and gifts. Input is checked by the pure, tested `navidadLogic.ts`.
 The family's names live only in D1 (`christmas_lists`, `christmas_items`), never in the repo.
+The same password unlocks the Torneo tab (see `plan/23-torneo.md`): a family tournament by teams with a
+scoreboard (sum of points per activity), the activities table (when, prize, rules, points) and an independent
+8-team single-elimination bracket, under `/api/public/navidad/torneo` (`src/worker/torneo.ts`). The bracket is one
+D1 row (`seeds` + `winners` as JSON); who plays each match is derived by the pure, tested `src/shared/torneo.ts`,
+used by the page (optimistic updates) and the Worker (it always stores the normalized state). No polling: an
+Actualizar button and a reload when the tab becomes visible again.
 
 **Cumple** (see `plan/17-cumple.md`): `/cum` is a public page (linked as "cum" in the portfolio
 navbar, no password) with a countdown to `BIRTHDAY` in `src/shared/cumple.ts` and guest activities. The
