@@ -41,6 +41,11 @@ tres vistas:
   −10 000 y 10 000, semillas sin equipos repetidos. Topes: 16 equipos, 40 actividades.
 - En el celular la final y el campeón quedan fuera de la pantalla (scroll de lado), así que arriba de las
   llaves se muestra "Campeón: …" cuando lo hay, o una pista para deslizar.
+- **Video de la actividad (agregado el 2026-12-17):** link opcional a un TikTok o Instagram (`video_url`,
+  migración `0016`). Los links de video de TikTok (`/@usuario/video/<id>`) e Instagram (`/reel/…`, `/p/…`) se
+  ven dentro de la tarjeta con su reproductor embebido; el iframe se arma con el id (`videoEmbed`, puro y
+  testeado), nunca con el link tal cual, y se carga solo al tocar "Ver video". Los links cortos
+  (`vm.tiktok.com`) no traen el id, así que esos y cualquier otro sitio quedan como link que se abre aparte.
 - El dibujo de las llaves es CSS a mano (columnas con flex y líneas con bordes), con scroll de lado en el
   celular: en 360 px no caben cuatro columnas.
 
@@ -50,7 +55,7 @@ Todo bajo `/api/public/navidad/torneo`, con `Authorization: Bearer <token>`:
 
 - `GET /` → `{ teams, activities, bracket }` (`activities[].scores` es `{ [teamId]: puntos }`).
 - `POST /teams`, `PATCH|DELETE /teams/:id` — `{ name, emoji?, members? }`.
-- `POST /activities`, `PATCH|DELETE /activities/:id` — `{ name, when?, prize?, rules? }`.
+- `POST /activities`, `PATCH|DELETE /activities/:id` — `{ name, when?, prize?, rules?, videoUrl? }`.
 - `PUT /activities/:id/scores` — `{ scores: { [teamId]: puntos | null } }`, reemplaza todos los puntos de esa
   actividad (`null` o sin el equipo = no jugó).
 - `PATCH /bracket` — `{ title?, prize?, seeds? }`.
@@ -60,7 +65,7 @@ Todo bajo `/api/public/navidad/torneo`, con `Authorization: Bearer <token>`:
 
 ```sql
 tournament_teams (id, name, emoji, members, position)
-tournament_activities (id, name, when_text, prize, rules, position)
+tournament_activities (id, name, when_text, prize, rules, video_url, position)
 tournament_scores (activity_id, team_id, points)          -- PK (activity_id, team_id)
 tournament_bracket (id = 1, title, prize, seeds, winners)  -- seeds y winners en JSON
 ```
@@ -70,4 +75,4 @@ tournament_bracket (id = 1, title, prize, seeds, winners)  -- seeds y winners en
 1. [x] Plan.
 2. [x] Migración `0015_tournament.sql`, lógica pura con tests (`shared/torneo.ts`, `worker/torneoLogic.ts`) y API.
 3. [x] Pestaña Torneo en `/navidad`: puntajes, actividades y llaves.
-4. [ ] Aplicar la migración en producción antes de mergear.
+4. [ ] Aplicar las migraciones (`0015`, `0016`) en producción antes de mergear.

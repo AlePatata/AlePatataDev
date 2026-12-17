@@ -14,6 +14,8 @@ export interface TournamentActivity {
   when: string | null;
   prize: string | null;
   rules: string | null;
+  /** Video de TikTok o Instagram (u otro link) que muestra la actividad. */
+  videoUrl: string | null;
   /** Puntos por id de equipo; un equipo que no está, no jugó (o no se anotó). */
   scores: Record<number, number>;
 }
@@ -46,6 +48,7 @@ export interface TournamentActivityInput {
   when?: string | null;
   prize?: string | null;
   rules?: string | null;
+  videoUrl?: string | null;
 }
 
 export interface TournamentScoresInput {
@@ -70,6 +73,7 @@ export const TOURNAMENT_LIMITS = {
   maxWhen: 40,
   maxPrize: 120,
   maxRules: 600,
+  maxUrl: 2000,
   maxTitle: 80,
   maxPoints: 10_000,
 } as const;
@@ -195,4 +199,35 @@ export function activityLeaders(activity: TournamentActivity): number[] {
   if (entries.length === 0) return [];
   const best = Math.max(...entries.map(([, p]) => p));
   return entries.filter(([, p]) => p === best).map(([id]) => Number(id));
+}
+
+export interface VideoEmbed {
+  provider: 'tiktok' | 'instagram';
+  /** URL para un iframe, armada a partir del id (nunca del link tal cual). */
+  embedUrl: string;
+}
+
+/**
+ * Reconoce links de videos de TikTok (`tiktok.com/@usuario/video/123…`) e Instagram (`/reel/…`, `/p/…`,
+ * `/tv/…`) y arma la URL de su reproductor embebido. Los links cortos (`vm.tiktok.com/…`) no traen el id,
+ * así que para esos y para cualquier otro sitio devuelve `null` y la página muestra solo el link.
+ */
+export function videoEmbed(link: string | null | undefined): VideoEmbed | null {
+  let url: URL;
+  try {
+    url = new URL(link ?? '');
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  const host = url.hostname.toLowerCase().replace(/^(www|m)\./, '');
+  if (host === 'tiktok.com') {
+    const id = /^\/@[^/]+\/video\/(\d{5,25})\/?$/.exec(url.pathname)?.[1];
+    return id ? { provider: 'tiktok', embedUrl: `https://www.tiktok.com/player/v1/${id}` } : null;
+  }
+  if (host === 'instagram.com') {
+    const code = /^\/(?:[^/]+\/)?(?:p|reels?|tv)\/([\w-]{5,40})\/?$/.exec(url.pathname)?.[1];
+    return code ? { provider: 'instagram', embedUrl: `https://www.instagram.com/p/${code}/embed/` } : null;
+  }
+  return null;
 }

@@ -118,7 +118,8 @@ portfolio navbar) with the family's Christmas wishlists. It is not behind Access
 it can add, edit and delete people and gifts. Input is checked by the pure, tested `navidadLogic.ts`.
 The family's names live only in D1 (`christmas_lists`, `christmas_items`), never in the repo.
 The same password unlocks the Torneo tab (see `plan/23-torneo.md`): a family tournament by teams with a
-scoreboard (sum of points per activity), the activities table (when, prize, rules, points) and an independent
+scoreboard (sum of points per activity), the activities table (when, prize, rules, points, an optional TikTok/Instagram video embedded from its id by
+`videoEmbed`) and an independent
 8-team single-elimination bracket, under `/api/public/navidad/torneo` (`src/worker/torneo.ts`). The bracket is one
 D1 row (`seeds` + `winners` as JSON); who plays each match is derived by the pure, tested `src/shared/torneo.ts`,
 used by the page (optimistic updates) and the Worker (it always stores the normalized state). No polling: an

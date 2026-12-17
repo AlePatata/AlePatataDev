@@ -1,4 +1,4 @@
-import { CalendarClock, Check, Crown, Gift, ListOrdered, Minus, Pencil, Plus, RefreshCw, Shuffle, Swords, Trash2, Trophy, Users } from 'lucide-react';
+import { CalendarClock, Check, Crown, ExternalLink, Gift, ListOrdered, Minus, Pencil, Play, Plus, RefreshCw, Shuffle, Swords, Trash2, Trophy, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { feel } from '../../cats/catBus';
 import {
@@ -11,6 +11,7 @@ import {
   resolveBracket,
   scoreboard,
   setWinner,
+  videoEmbed,
   type Bracket,
   type BracketMatch,
   type TournamentActivity,
@@ -402,6 +403,7 @@ function Activities({ data, editing, setEditing, api, run, remove }: SectionProp
               </div>
 
               {activity.rules && <p className="text-sm text-ink-muted mt-2 whitespace-pre-line break-words">{activity.rules}</p>}
+              {activity.videoUrl && <ActivityVideo key={activity.videoUrl} url={activity.videoUrl} name={activity.name} />}
 
               {editing?.kind === 'scores' && editing.id === activity.id ? (
                 <ScoresForm
@@ -471,13 +473,14 @@ function ActivityForm({
   const [when, setWhen] = useState(activity?.when ?? '');
   const [prize, setPrize] = useState(activity?.prize ?? '');
   const [rules, setRules] = useState(activity?.rules ?? '');
+  const [videoUrl, setVideoUrl] = useState(activity?.videoUrl ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setError(await onSave({ name, when: when.trim() || null, prize: prize.trim() || null, rules: rules.trim() || null }));
+    setError(await onSave({ name, when: when.trim() || null, prize: prize.trim() || null, rules: rules.trim() || null, videoUrl: videoUrl.trim() || null }));
     setSaving(false);
   }
 
@@ -497,9 +500,70 @@ function ActivityForm({
         rows={3}
         className={`${input} h-auto py-2`}
       />
+      <label className="block space-y-1">
+        <input
+          type="url"
+          inputMode="url"
+          aria-label="Link del video"
+          placeholder="Link del video de TikTok o Instagram (opcional)"
+          value={videoUrl}
+          onChange={(e) => setVideoUrl(e.target.value)}
+          maxLength={L.maxUrl}
+          className={input}
+        />
+        {videoUrl.trim() && !videoEmbed(videoUrl.trim()) && (
+          <span className="block text-xs text-ink-muted">
+            Este link se va a mostrar como link, no como video. Para verlo aquí mismo, copia el link completo del video desde el navegador
+            (los links cortos como vm.tiktok.com no sirven).
+          </span>
+        )}
+      </label>
       {error && <p className={errorBox}>{error}</p>}
       <FormButtons saving={saving} label={activity ? 'Guardar' : 'Agregar'} onCancel={onCancel} />
     </form>
+  );
+}
+
+const PROVIDER_NAMES = { tiktok: 'TikTok', instagram: 'Instagram' } as const;
+
+/**
+ * El video de la actividad: TikTok e Instagram se ven aquí mismo (el reproductor se carga solo al tocar "Ver
+ * video", para no traer sus scripts con cada visita); cualquier otro link se abre aparte.
+ */
+function ActivityVideo({ url, name }: { url: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const embed = videoEmbed(url);
+  const external = (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="h-10 px-3 -ml-3 rounded-full text-sm text-accent hover:bg-soft inline-flex items-center gap-1.5">
+      <ExternalLink size={14} /> {embed ? `Abrir en ${PROVIDER_NAMES[embed.provider]}` : 'Ver video'}
+    </a>
+  );
+  if (!embed) return <div className="mt-2">{external}</div>;
+  return (
+    <div className="mt-2">
+      <div className="flex flex-wrap items-center gap-x-2">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="h-10 px-3 -ml-3 rounded-full text-sm font-medium text-accent hover:bg-soft inline-flex items-center gap-1.5"
+        >
+          <Play size={14} /> {open ? 'Ocultar video' : 'Ver video'}
+        </button>
+        {open && external}
+      </div>
+      {open && (
+        <iframe
+          src={embed.embedUrl}
+          title={`Video de ${name}`}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="mt-2 w-full max-w-[340px] mx-auto block rounded-xl border border-line-soft bg-soft"
+          style={{ height: embed.provider === 'tiktok' ? 600 : 640 }}
+        />
+      )}
+    </div>
   );
 }
 

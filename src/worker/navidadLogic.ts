@@ -39,7 +39,7 @@ export const isObject = (v: unknown): v is Record<string, unknown> => typeof v =
 export const isOptionalText = (v: unknown, max: number) => v === undefined || v === null || (typeof v === 'string' && v.length <= max);
 export const isRequiredText = (v: unknown, max: number) => typeof v === 'string' && v.trim() !== '' && v.length <= max;
 // Solo links http(s) públicos: un `javascript:` en un href sería un XSS
-const isOptionalUrl = (v: unknown) => v === undefined || v === null || v === '' || (typeof v === 'string' && v.length <= L.maxUrl && isSafePublicUrl(v.trim()));
+export const isOptionalUrl = (v: unknown) => v === undefined || v === null || v === '' || (typeof v === 'string' && v.length <= L.maxUrl && isSafePublicUrl(v.trim()));
 
 /** Valida una persona nueva (`partial = false`) o lo que se le cambia. Devuelve el error o `null`. */
 export function validateList(body: unknown, partial: boolean): string | null {

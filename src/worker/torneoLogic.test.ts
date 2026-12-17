@@ -24,6 +24,10 @@ describe('validateActivity', () => {
     expect(validateActivity({ name: 'Bingo', prize: 'x'.repeat(121) }, false)).toMatch(/premio/);
     expect(validateActivity({ name: 'Bingo', rules: 'x'.repeat(601) }, false)).toMatch(/reglas/);
     expect(validateActivity({ rules: null }, true)).toBeNull();
+    expect(validateActivity({ videoUrl: 'https://www.tiktok.com/@a/video/7312345678901234567' }, true)).toBeNull();
+    expect(validateActivity({ videoUrl: '' }, true)).toBeNull();
+    expect(validateActivity({ name: 'Bingo', videoUrl: 'javascript:alert(1)' }, false)).toMatch(/video/);
+    expect(validateActivity({ name: 'Bingo', videoUrl: 'http://localhost/x' }, false)).toMatch(/video/);
     expect(validateActivity({}, true)).toBe('No hay nada que cambiar');
   });
 });

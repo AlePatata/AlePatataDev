@@ -8,7 +8,7 @@ import {
   type TournamentScoresInput,
   type TournamentTeamInput,
 } from '../shared/torneo';
-import { isObject, isOptionalText, isRequiredText } from './navidadLogic';
+import { isObject, isOptionalText, isOptionalUrl, isRequiredText } from './navidadLogic';
 
 /** Valida un equipo nuevo (`partial = false`) o lo que se le cambia. Devuelve el error o `null`. */
 export function validateTeam(body: unknown, partial: boolean): string | null {
@@ -25,11 +25,12 @@ export function validateTeam(body: unknown, partial: boolean): string | null {
 export function validateActivity(body: unknown, partial: boolean): string | null {
   if (!isObject(body)) return 'Cuerpo inválido';
   const b = body as Partial<TournamentActivityInput>;
-  if (partial && (['name', 'when', 'prize', 'rules'] as const).every((k) => b[k] === undefined)) return 'No hay nada que cambiar';
+  if (partial && (['name', 'when', 'prize', 'rules', 'videoUrl'] as const).every((k) => b[k] === undefined)) return 'No hay nada que cambiar';
   if ((!partial || b.name !== undefined) && !isRequiredText(b.name, L.maxName)) return 'Escribe el nombre de la actividad (máximo 40 letras)';
   if (!isOptionalText(b.when, L.maxWhen)) return 'El "cuándo" es demasiado largo';
   if (!isOptionalText(b.prize, L.maxPrize)) return 'El premio es demasiado largo';
   if (!isOptionalText(b.rules, L.maxRules)) return 'Las reglas son demasiado largas';
+  if (!isOptionalUrl(b.videoUrl)) return 'El link del video no es válido';
   return null;
 }
 

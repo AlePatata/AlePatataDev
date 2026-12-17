@@ -51,7 +51,7 @@ torneo.get('/', async (c) => {
   const db = c.env.DB;
   const [teams, activities, scores] = await db.batch<Record<string, unknown>>([
     db.prepare('SELECT id, name, emoji, members FROM tournament_teams ORDER BY position, id'),
-    db.prepare('SELECT id, name, when_text AS "when", prize, rules FROM tournament_activities ORDER BY position, id'),
+    db.prepare('SELECT id, name, when_text AS "when", prize, rules, video_url AS videoUrl FROM tournament_activities ORDER BY position, id'),
     db.prepare('SELECT activity_id AS activityId, team_id AS teamId, points FROM tournament_scores'),
   ]);
   const byId = new Map<number, TournamentActivity>();
@@ -131,10 +131,10 @@ torneo.post('/activities', async (c) => {
   if (count >= TOURNAMENT_LIMITS.maxActivities) return c.json({ error: 'Ya hay demasiadas actividades' }, 400);
   const b = body as TournamentActivityInput;
   const row = await c.env.DB.prepare(
-    `INSERT INTO tournament_activities (name, when_text, prize, rules, position)
-     VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM tournament_activities)) RETURNING id`,
+    `INSERT INTO tournament_activities (name, when_text, prize, rules, video_url, position)
+     VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM tournament_activities)) RETURNING id`,
   )
-    .bind(b.name.trim(), cleanText(b.when), cleanText(b.prize), cleanText(b.rules))
+    .bind(b.name.trim(), cleanText(b.when), cleanText(b.prize), cleanText(b.rules), cleanText(b.videoUrl))
     .first<{ id: number }>();
   return c.json(row, 201);
 });
@@ -156,6 +156,7 @@ torneo.patch('/activities/:id', async (c) => {
   if (b.when !== undefined) set('when_text', cleanText(b.when));
   if (b.prize !== undefined) set('prize', cleanText(b.prize));
   if (b.rules !== undefined) set('rules', cleanText(b.rules));
+  if (b.videoUrl !== undefined) set('video_url', cleanText(b.videoUrl));
   const res = await c.env.DB.prepare(`UPDATE tournament_activities SET ${sets.join(', ')} WHERE id = ?`)
     .bind(...values, id)
     .run();

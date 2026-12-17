@@ -8,6 +8,7 @@ import {
   resolveBracket,
   scoreboard,
   setWinner,
+  videoEmbed,
   type BracketSlots,
   type TournamentActivity,
   type TournamentTeam,
@@ -126,7 +127,7 @@ describe('drawSeeds', () => {
 });
 
 const team = (id: number): TournamentTeam => ({ id, name: `Equipo ${id}`, emoji: null, members: null });
-const activity = (id: number, scores: Record<number, number>): TournamentActivity => ({ id, name: `Juego ${id}`, when: null, prize: null, rules: null, scores });
+const activity = (id: number, scores: Record<number, number>): TournamentActivity => ({ id, name: `Juego ${id}`, when: null, prize: null, rules: null, videoUrl: null, scores });
 
 describe('scoreboard', () => {
   it('suma, ordena y comparte el lugar en los empates', () => {
@@ -151,5 +152,34 @@ describe('activityLeaders', () => {
   it('devuelve a los que más puntos sacaron, con empates', () => {
     expect(activityLeaders(activity(1, { 1: 3, 2: 5, 3: 5 }))).toEqual([2, 3]);
     expect(activityLeaders(activity(1, {}))).toEqual([]);
+  });
+});
+
+describe('videoEmbed', () => {
+  it('arma el reproductor de un video de TikTok', () => {
+    expect(videoEmbed('https://www.tiktok.com/@alguien/video/7312345678901234567?is_from_webapp=1&sender_device=pc')).toEqual({
+      provider: 'tiktok',
+      embedUrl: 'https://www.tiktok.com/player/v1/7312345678901234567',
+    });
+    expect(videoEmbed('https://m.tiktok.com/@a.b_c/video/7312345678901234567/')?.provider).toBe('tiktok');
+  });
+
+  it('arma el embed de un reel o post de Instagram', () => {
+    const embed = { provider: 'instagram', embedUrl: 'https://www.instagram.com/p/C1aB2c-D_3e/embed/' };
+    expect(videoEmbed('https://www.instagram.com/reel/C1aB2c-D_3e/?igsh=abc')).toEqual(embed);
+    expect(videoEmbed('https://instagram.com/reels/C1aB2c-D_3e')).toEqual(embed);
+    expect(videoEmbed('https://www.instagram.com/p/C1aB2c-D_3e/')).toEqual(embed);
+    expect(videoEmbed('https://www.instagram.com/alguien/reel/C1aB2c-D_3e/')).toEqual(embed);
+  });
+
+  it('devuelve null para links cortos, perfiles, otros sitios o basura', () => {
+    expect(videoEmbed('https://vm.tiktok.com/ZMabc123/')).toBeNull();
+    expect(videoEmbed('https://www.tiktok.com/@alguien')).toBeNull();
+    expect(videoEmbed('https://www.instagram.com/alguien/')).toBeNull();
+    expect(videoEmbed('https://evil.com/@a/video/7312345678901234567')).toBeNull();
+    expect(videoEmbed('https://tiktok.com.evil.com/@a/video/7312345678901234567')).toBeNull();
+    expect(videoEmbed('javascript:alert(1)')).toBeNull();
+    expect(videoEmbed('no es un link')).toBeNull();
+    expect(videoEmbed(null)).toBeNull();
   });
 });
