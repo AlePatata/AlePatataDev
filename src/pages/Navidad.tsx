@@ -1,67 +1,20 @@
-import { ExternalLink, Gift, Link2, LogOut, Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
+import { ExternalLink, Gift, Link2, LogOut, Pencil, Plus, Trash2, Trophy, UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { feel } from '../cats/catBus';
 import { formatCLP } from '../app/format';
 import { Layout } from '../components/Layout';
 import type { ChristmasItem, ChristmasItemInput, ChristmasList, ChristmasListInput, ChristmasLogin, ChristmasResponse } from '../shared/navidad';
 import type { ProductMeta } from '../shared/wishlist';
+import { Segmented } from './navidad/Segmented';
+import { ApiError, card, errorBox, errorText, iconButton, input, makeApi, primary, saved, secondary, type Api } from './navidad/shared';
+import Torneo from './navidad/Torneo';
 
-// Wishlists navideñas de la familia: quien sabe la contraseña ve y edita todo (plan/16-navidad.md)
+// Wishlists navideñas y torneo de la familia: quien sabe la contraseña ve y edita todo
+// (plan/16-navidad.md, plan/23-torneo.md)
 
 const TOKEN_KEY = 'navidad-token';
-const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
-const input =
-  'w-full h-11 bg-card rounded-lg border border-line px-3 text-base text-ink placeholder:text-ink-faint focus:border-mark focus:outline-none';
-const iconButton = 'size-10 flex items-center justify-center rounded-full text-ink-faint hover:text-ink-muted hover:bg-card-hover';
-const primary = 'h-10 px-4 bg-accent text-on-accent rounded-full text-sm font-medium hover:bg-accent-hover disabled:opacity-50';
-const secondary = 'h-10 px-4 bg-card text-ink border border-line rounded-full text-sm hover:bg-card-hover';
-
-// localStorage puede fallar (modo privado, datos bloqueados): sin él solo se pide la contraseña cada vez
-const storage = {
-  get: () => {
-    try {
-      return localStorage.getItem(TOKEN_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set: (token: string | null) => {
-    try {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* nada */
-    }
-  },
-};
-
-/** Error con el código HTTP, para saber cuándo volver a pedir la contraseña. */
-class ApiError extends Error {
-  readonly status: number;
-  constructor(message: string, status: number) {
-    super(message);
-    this.status = status;
-  }
-}
-
-type Api = <T>(path: string, init?: { method?: string; body?: unknown }) => Promise<T>;
-
-function makeApi(token: string): Api {
-  return async (path, init) => {
-    const res = await fetch(`/api/public/navidad${path}`, {
-      method: init?.method ?? 'GET',
-      headers: { Authorization: `Bearer ${token}`, ...(init?.body !== undefined && { 'content-type': 'application/json' }) },
-      body: init?.body === undefined ? undefined : JSON.stringify(init.body),
-    }).catch(() => {
-      throw new ApiError('No hay conexión. Intenta de nuevo.', 0);
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok) throw new ApiError(data?.error ?? `Error ${res.status}`, res.status);
-    return data;
-  };
-}
-
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const SECTION_KEY = 'navidad-section';
+type Section = 'wishlists' | 'torneo';
 
 /** Pide que la página no aparezca en buscadores mientras está abierta. */
 function useNoIndex() {
@@ -81,12 +34,13 @@ function useNoIndex() {
 
 export default function Navidad() {
   useNoIndex();
-  const [token, setToken] = useState(storage.get);
+  const [token, setToken] = useState(() => saved.get(TOKEN_KEY));
+  const [section, setSection] = useState<Section>(() => (saved.get(SECTION_KEY) === 'torneo' ? 'torneo' : 'wishlists'));
   const [loginError, setLoginError] = useState<string>();
   const api = useMemo(() => (token ? makeApi(token) : null), [token]);
 
   const logout = useCallback(() => {
-    storage.set(null);
+    saved.set(TOKEN_KEY, null);
     setToken(null);
   }, []);
 
@@ -102,7 +56,7 @@ export default function Navidad() {
       return setLoginError(data?.error ?? 'No hay conexión. Intenta de nuevo.');
     }
     const { token } = data as ChristmasLogin;
-    storage.set(token);
+    saved.set(TOKEN_KEY, token);
     setLoginError(undefined);
     setToken(token);
     feel('orgulloso', { message: '¡Feliz Navidad! 🎄', cooldownMs: 0 });
@@ -111,19 +65,36 @@ export default function Navidad() {
   return (
     <Layout>
       <div className="w-full max-w-3xl mx-auto px-4 py-6">
-        {token && (
-          <div className="flex justify-end -mt-2 mb-2">
-            <button
-              type="button"
-              onClick={logout}
-              className="h-10 px-3 flex items-center gap-1.5 rounded-full text-sm text-ink-muted hover:text-accent hover:bg-soft transition-colors"
-            >
-              <LogOut size={18} />
-              Salir
-            </button>
-          </div>
+        {api ? (
+          <>
+            <div className="flex items-center gap-2 mb-5">
+              <Segmented
+                label="Secciones"
+                className="flex-1 max-w-xs"
+                value={section}
+                onChange={(value) => {
+                  setSection(value);
+                  saved.set(SECTION_KEY, value);
+                }}
+                options={[
+                  { value: 'wishlists', label: <><Gift size={16} /> Wishlists</> },
+                  { value: 'torneo', label: <><Trophy size={16} /> Torneo</> },
+                ]}
+              />
+              <button
+                type="button"
+                onClick={logout}
+                className="ml-auto h-10 px-3 flex items-center gap-1.5 rounded-full text-sm text-ink-muted hover:text-accent hover:bg-soft transition-colors"
+              >
+                <LogOut size={18} />
+                Salir
+              </button>
+            </div>
+            {section === 'torneo' ? <Torneo api={api} onUnauthorized={logout} /> : <Board api={api} onUnauthorized={logout} />}
+          </>
+        ) : (
+          <LoginForm error={loginError} onSubmit={login} />
         )}
-        {api ? <Board api={api} onUnauthorized={logout} /> : <LoginForm error={loginError} onSubmit={login} />}
       </div>
     </Layout>
   );
@@ -145,8 +116,8 @@ function LoginForm({ error, onSubmit }: { error?: string; onSubmit: (password: s
     <form onSubmit={submit} className={`${card} max-w-sm mx-auto mt-8 p-6 space-y-4 text-center`}>
       <Gift className="mx-auto text-accent" size={40} />
       <div>
-        <h1 className="text-2xl font-bold text-ink">Las wishlists de Navidad</h1>
-        <p className="text-ink-soft mt-1">Escribe la contraseña de la familia para verlas.</p>
+        <h1 className="text-2xl font-bold text-ink">Navidad en familia</h1>
+        <p className="text-ink-soft mt-1">Escribe la contraseña de la familia para ver las wishlists y el torneo.</p>
       </div>
       <input
         type="password"
@@ -158,7 +129,7 @@ function LoginForm({ error, onSubmit }: { error?: string; onSubmit: (password: s
         onChange={(e) => setPassword(e.target.value)}
         className={`${input} h-12 rounded-xl px-4`}
       />
-      {error && <p className="text-sm text-danger bg-danger-soft rounded-lg px-3 py-2">{error}</p>}
+      {error && <p className={errorBox}>{error}</p>}
       <button type="submit" disabled={sending || !password.trim()} className={`${primary} w-full h-12 text-base`}>
         {sending ? 'Entrando…' : 'Entrar'}
       </button>
@@ -426,7 +397,7 @@ function ListForm({
         />
         <input required autoFocus aria-label="Nombre" placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className={input} />
       </div>
-      {error && <p className="text-sm text-danger bg-danger-soft rounded-lg px-3 py-2">{error}</p>}
+      {error && <p className={errorBox}>{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className={secondary}>
           Cancelar
@@ -537,7 +508,7 @@ function ItemForm({
         className={`${input} h-auto py-2`}
       />
 
-      {error && <p className="text-sm text-danger bg-danger-soft rounded-lg px-3 py-2">{error}</p>}
+      {error && <p className={errorBox}>{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className={secondary}>
           Cancelar
