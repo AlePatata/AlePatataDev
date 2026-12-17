@@ -20,7 +20,7 @@ import {
   type TournamentTeamInput,
 } from '../../shared/torneo';
 import { Segmented } from './Segmented';
-import { ApiError, card, errorBox, errorText, iconButton, input, primary, saved, secondary, type Api } from './shared';
+import { ApiError, card, errorBox, errorText, iconButton, input, narrowInput, primary, saved, secondary, type Api } from './shared';
 
 // Torneo familiar navideño (plan/23-torneo.md): scoreboard, actividades y llaves de 8 equipos.
 
@@ -310,7 +310,7 @@ function TeamForm({ team, onSave, onCancel }: { team?: TournamentTeam; onSave: (
   return (
     <form onSubmit={submit} className={`${card} p-4 space-y-3`}>
       <div className="flex gap-2">
-        <input aria-label="Emoji" placeholder="🦌" value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={L.maxEmoji} className={`${input} w-16 shrink-0 text-center`} />
+        <input aria-label="Emoji" placeholder="🦌" value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={L.maxEmoji} className={`${narrowInput} text-center`} />
         <input required autoFocus aria-label="Nombre del equipo" placeholder="Nombre del equipo" value={name} onChange={(e) => setName(e.target.value)} maxLength={L.maxName} className={input} />
       </div>
       <input aria-label="Integrantes" placeholder="Integrantes (opcional)" value={members} onChange={(e) => setMembers(e.target.value)} maxLength={L.maxMembers} className={input} />
@@ -557,7 +557,7 @@ function ScoresForm({
             placeholder="—"
             value={values[t.id] ?? ''}
             onChange={(e) => set(t.id, e.target.value)}
-            className={`${input} w-16 text-center tabular-nums px-1`}
+            className={`${narrowInput} text-center tabular-nums px-1`}
           />
           <button type="button" aria-label={`Sumar un punto a ${t.name}`} onClick={() => step(t.id, 1)} className={`${iconButton} border border-line text-ink-muted`}>
             <Plus size={16} />

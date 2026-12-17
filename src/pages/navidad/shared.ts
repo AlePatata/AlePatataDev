@@ -3,6 +3,8 @@
 export const card = 'bg-card rounded-2xl border border-line-soft shadow-sm';
 export const input =
   'w-full h-11 bg-card rounded-lg border border-line px-3 text-base text-ink placeholder:text-ink-faint focus:border-mark focus:outline-none';
+/** Un campo angosto al lado de otro (emoji, puntos): sin `w-full`, que le ganaría a `w-16`. */
+export const narrowInput = input.replace('w-full', 'w-16 shrink-0');
 export const iconButton = 'size-10 flex items-center justify-center rounded-full text-ink-faint hover:text-ink-muted hover:bg-card-hover';
 export const primary = 'h-10 px-4 bg-accent text-on-accent rounded-full text-sm font-medium hover:bg-accent-hover disabled:opacity-50';
 export const secondary = 'h-10 px-4 bg-card text-ink border border-line rounded-full text-sm hover:bg-card-hover disabled:opacity-50';

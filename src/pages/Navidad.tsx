@@ -6,7 +6,7 @@ import { Layout } from '../components/Layout';
 import type { ChristmasItem, ChristmasItemInput, ChristmasList, ChristmasListInput, ChristmasLogin, ChristmasResponse } from '../shared/navidad';
 import type { ProductMeta } from '../shared/wishlist';
 import { Segmented } from './navidad/Segmented';
-import { ApiError, card, errorBox, errorText, iconButton, input, makeApi, primary, saved, secondary, type Api } from './navidad/shared';
+import { ApiError, card, errorBox, errorText, iconButton, input, makeApi, narrowInput, primary, saved, secondary, type Api } from './navidad/shared';
 import Torneo from './navidad/Torneo';
 
 // Wishlists navideñas y torneo de la familia: quien sabe la contraseña ve y edita todo
@@ -393,7 +393,7 @@ function ListForm({
           value={emoji}
           onChange={(e) => setEmoji(e.target.value)}
           maxLength={16}
-          className={`${input} w-16 shrink-0 text-center`}
+          className={`${narrowInput} text-center`}
         />
         <input required autoFocus aria-label="Nombre" placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className={input} />
       </div>
